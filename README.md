@@ -12,7 +12,7 @@ QA 테스트를 자동화하는 과정을 직접 경험하게 됩니다.
 - 주어진 웹사이트의 기능, UI, 성능, 보안 등 다양한 품질 요소를 검토하고, 
 이를 바탕으로 테스트 시나리오 및 테스트 케이스를 작성한 후 수동 및 자동화 테스트를 진행합니다.
 
-# Gitlab : https://kdt-gitlab.elice.io/qa_track/class_03/qa3_final_project/team_01
+## Gitlab : https://kdt-gitlab.elice.io/qa_track/class_03/qa3_final_project/team_01
 
-# 팀원
+## 팀원
 김나라, 김성호, 박예진, 이원기, 채은영
