@@ -1,0 +1,10 @@
+# 인증 정보
+#secrets/
+
+# Python 캐시
+__pycache__/
+*.py[cod]
+*.pyo
+
+# pytest 캐시
+.pytest_cache/
