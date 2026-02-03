@@ -17,6 +17,36 @@ QA 테스트를 자동화하는 과정을 직접 경험하게 됩니다.
 ## 팀원
 김나라, 김성호, 박예진, 이원기, 채은영
 
+
+## 프로젝트 폴더 구조
+qa3-final-team01/
+├── README.md                   # 프로젝트 개요, 실행 방법, 팀원 명시
+│
+├── 📁 api_automation/    # [Part 1] API 기능 테스트 자동화
+│   ├── 📁 apis/               # 메뉴별 API
+│   │   └──  course_api.py      # 학습 과목 API
+│   ├── 📁 tests/              # 실제 테스트 코드 모음
+│   │   ├── conftest.py         # 프로젝트 전체에서 재사용할 fixture
+│   │   ├── test_auth.py        # 로그인/권한 관련 테스트
+│   │   ├── test_course.py      # 강의실/과목 조회 테스트
+│   │   └── test_exam_flow.py   # 시험 입장/제출 시나리오 테스트
+│   ├── 📁 utils/               
+│   │   ├── api_client.py       # 공통 함수 (API 호출 래퍼, 데이터 로더)
+│   │   └── config.py           # 공통 선언부(헤더 등)
+│   ├── 📁 reports/             # 테스트 결과 리포트 (HTML/XML)
+│   ├── requirements.txt        # 필요 라이브러리 (pytest, requests 등)
+│   └── pytest.ini              # Pytest 설정 파일
+│
+└── 📁 load_test/         # [Part 2] JMeter 부하 테스트
+    ├── 📁 scripts/             # JMeter 스크립트 파일 (.jmx)
+    │   └── load_test_scenario_v1.jmx
+    ├── 📁 results/             # 실행 결과 데이터
+    │   ├── result_100_users.csv
+    │   ├── result_500_users.csv
+    │   └── result_1000_users.csv
+    └── 📁 dashboard/           # JMeter HTML 대시보드 리포트 폴더
+
+
 # 최종프로젝트 개발 가이드
 
 <aside>
