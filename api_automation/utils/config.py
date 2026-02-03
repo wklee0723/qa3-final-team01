@@ -1,8 +1,6 @@
 import os
 import json
 
-# 현재 파일(__file__) 기준이 아니라 프로젝트 루트 기준으로 잡기
-# 'api_automation' 위가 프로젝트 루트
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 AUTH_PATH = os.path.join(PROJECT_ROOT, "secrets", "auth.json")
 
