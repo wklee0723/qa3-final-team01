@@ -32,3 +32,21 @@ def test_post_test_reset(course_api):
     
     assert response.status_code == 200
     print(response.json())
+    
+@pytest.mark.parametrize(
+    "lecture_id, expected_status",
+    [
+        (6658973, 200),   # 정상
+        (None, 400),      # lecture_id 없음
+        ("", 400),        # 빈 값
+    ]
+)
+def test_post_test_reset2(course_api, lecture_id, expected_status):
+    response = course_api.post_test_reset(lecture_id)
+    assert response.status_code == 200
+    
+    print("HTTP status_code:", response.status_code)
+    result = response.json().get("_result", {})
+    print("RESULT status_code:", result.get("status_code"))
+    print("RESULT status:", result.get("status"))
+    assert "ok" in result.get("status")
