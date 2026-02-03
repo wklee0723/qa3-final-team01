@@ -33,5 +33,6 @@ class CourseApi:
         """
         url = f"{BASE_REST_URL}/org/{ORG_NAME}/lecture/test/reset/by_self/"
         data = {"lecture_id": lecture_id}  # form-data
+        print("DATA:::::", data)
         response = self.client.session.post(url, data=data)
         return response
