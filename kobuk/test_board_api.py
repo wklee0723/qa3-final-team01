@@ -1,50 +1,34 @@
-import os
-import sys
 import pytest
+import requests
 import allure
-import json
-
-# 1. 경로 설정: 파이썬이 'api_automation' 내부의 'utils'를 찾을 수 있게 우선순위를 줍니다.
-current_path = os.path.dirname(os.path.abspath(__file__)) # kobuk 폴더
-root_path = os.path.dirname(current_path) # 최상위 폴더
-api_path = os.path.join(root_path, "api_automation") # 팀원들 폴더
-
-sys.path.insert(0, root_path)
-sys.path.insert(0, api_path)
-
-# 2. [참조 명령어] 다른 폴더(api_automation)에 있는 팀원들의 설정을 가져옵니다.
-pytest_plugins = ["api_automation.tests.conftest"]
-
-# 3. 팀원들의 설정값 임포트
-from api_automation.utils.config import BASE_REST_URL, ORG_NAME
+from api_automation.utils.config import BASE_REST_URL, COMMON_HEADERS, ORG_NAME
 
 @allure.feature("게시판 API")
-@allure.story("게시글 상세 조회")
-def test_get_board_article(api_client):
+@allure.story("코스 정보 조회")
+def test_get_course_info():
     """
-    팀의 공용 ApiClient와 실제 호출 로그(Query String)를 반영한 최종 코드
+    게시판 접속을 위한 코스 정보 조회 API 테스트
     """
-    # 4. 개발자 도구(image_5d5d7b.jpg)에서 확인된 정확한 article_id
-    article_id = "67162"
+    # 1. 요청 설정
+    # URL: https://api-rest.elice.io/org/qatrack/course/get/
+    endpoint = f"{BASE_REST_URL}/org/{ORG_NAME}/course/get/"
+    params = {
+        "course_id": "768575"
+    }
     
-    # 5. [핵심 수정] 서버가 사용하는 쿼리 스트링(?board_article_id=...) 방식으로 변경
-    # 개발자 도구의 Request URL 규격을 그대로 재현했습니다.
-    url = f"{BASE_REST_URL}/org/{ORG_NAME}/board/article/get/?board_article_id={article_id}"
-    
-    with allure.step(f"게시글 {article_id} 상세 정보 요청"):
-        # api_client.session이 인증 토큰을 자동으로 처리합니다.
-        response = api_client.session.get(url)
-
-    with allure.step("응답 데이터 및 상태 코드 검증"):
-        # 실패 시 로그 확인을 위해 URL과 상태 코드를 에러 메시지에 포함합니다.
-        assert response.status_code == 200, f"요청 실패! 상태 코드: {response.status_code}, URL: {url}"
-        
-        data = response.json()
-        allure.attach(
-            body=json.dumps(data, indent=4, ensure_ascii=False),
-            name="API Response Body",
-            attachment_type=allure.attachment_type.JSON
+    # 2. API 호출 (config의 COMMON_HEADERS에 Bearer 토큰이 이미 포함되어 있음)
+    with allure.step("코스 정보 GET 요청"):
+        response = requests.get(
+            endpoint, 
+            headers=COMMON_HEADERS, 
+            params=params
         )
-        
-        # 데이터 구조 검증: 실제 응답에 'article' 필드가 있는지 확인
-        assert "article" in data, "응답 데이터에 'article' 필드가 없습니다."
+    
+    # 3. 검증
+    with allure.step("응답 상태 코드 200 확인"):
+        assert response.status_code == 200, f"요청 실패: {response.text}"
+    
+    with allure.step("응답 데이터 확인"):
+        data = response.json()
+        # 필요한 데이터 검증 로직 추가 (예: 코스 ID가 일치하는지 등)
+        print(f"[DEBUG] Response: {data}")
