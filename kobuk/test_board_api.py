@@ -25,7 +25,7 @@ def test_get_board_article(api_client):
     팀의 공용 ApiClient와 실제 호출 로그(Query String)를 반영한 최종 코드
     """
     # 4. 개발자 도구(image_5d5d7b.jpg)에서 확인된 정확한 article_id
-    article_id = "67196"
+    article_id = "67162"
     
     # 5. [핵심 수정] 서버가 사용하는 쿼리 스트링(?board_article_id=...) 방식으로 변경
     # 개발자 도구의 Request URL 규격을 그대로 재현했습니다.
