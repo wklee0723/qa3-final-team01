@@ -1,4 +1,3 @@
-# apis/dashboard_api.py
 
 from utils.api_client import ApiClient
 from utils.config import BASE_CLASSROOM_URL, BASE_DASHBOARD_URL
