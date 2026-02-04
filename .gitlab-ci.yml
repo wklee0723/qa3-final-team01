@@ -1,14 +1,13 @@
-image: python:3.11-slim # API 테스트 위주라면 slim 이미지가 가볍고 빠릅니다.
+image: python:3.11-slim
 
 stages:
   - test
-  - deploy # 리포트를 웹으로 띄우기 위한 단계
+  - deploy
 
 variables:
   PYTHONPATH: "."
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
 
-# pip 패키지를 캐싱하여 빌드 속도 향상
 cache:
   paths:
     - .cache/pip
@@ -22,29 +21,27 @@ run_team_integration_test:
     - pip install --upgrade pip
     - pip install -r requirements.txt
   script:
-    # -n auto: CPU 코어를 활용한 병렬 실행 (pytest-xdist 필요)
-    - pytest -n auto api_automation/tests kobuk --alluredir=./allure-results
+    # 경로 수정: 이제 모든 테스트가 api_automation/tests에 모였으므로 경로를 하나로 합칩니다.
+    # 병렬 실행(-n auto) 시 리포트가 꼬이지 않도록 설정합니다.
+    - pytest -n auto api_automation/tests --alluredir=./allure-results
   artifacts:
     when: always
     paths:
       - allure-results/
     expire_in: 1 week
 
-# Allure 리포트를 시각화하여 웹 페이지로 게시 (GitLab Pages 활용)
 pages:
   stage: deploy
   dependencies:
     - run_team_integration_test
   script:
-    - pip install allure-pytest
-    # Allure CLI를 설치하여 html로 변환하는 과정이 필요합니다 (아래는 예시)
-    - echo "Generating Allure Report..."
-    # 실제 환경에선 allure commandline 도구가 설치된 이미지를 쓰거나 직접 설치
-    - mkdir .public
-    - cp -r allure-results/* .public/
-    - mv .public public
+    # Allure 리포트를 정식으로 생성하기 위해 commandline 도구를 설치합니다.
+    - apt-get update && apt-get install -y default-jre wget
+    - wget https://github.com/allure-framework/allure2/releases/download/2.21.0/allure-2.21.0.tgz
+    - tar -zxvf allure-commandline.tgz
+    - ./allure-2.21.0/bin/allure generate allure-results -o public --clean
   artifacts:
     paths:
       - public
-  only:
-    - main # 메인 브랜치에서만 리포트 갱신
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main" # 'only' 보다 권장되는 방식입니다.
