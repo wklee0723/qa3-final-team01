@@ -25,7 +25,7 @@ def test_get_board_article(api_client):
     팀의 공용 ApiClient와 Config를 사용하는 최종 최적화 테스트
     """
     # 4. 404 에러 방지를 위한 정확한 article_id
-    article_id = "8865719"
+    article_id = "67196"
     
     # URL 조립: 서버 규격에 따라 끝에 슬래시(/)를 넣거나 뺍니다. 
     # image_5cfb60.png의 404 주소를 참고하여 규격을 맞췄습니다.
