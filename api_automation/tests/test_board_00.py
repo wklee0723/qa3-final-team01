@@ -28,10 +28,16 @@ class TestBoard:
         """TC-BD-12: 특정 게시글 클릭 시 상세 데이터 로드 검증"""
         article_id = "67162"
 
-        with allure.step(f"게시글 상세 정보 요청 (ID: {article_id})"):
+        with allure.step(f"게시글 상세 조회 요청 (ID: {article_id})"):
             response = board_api.get_board_article_detail(article_id)
-
         assert response.status_code == 200, f"요청 실패: {response.text}"
-        # 응답 데이터 중 ID 값 일치 여부 확인
+        
         res_data = response.json()
-        assert str(res_data.get("id")) == article_id or res_data.get("id") == int(article_id)
+        
+        # ✅ 수정 포인트: 응답 구조가 '_result' 안에 'board_article'이 있는지 확인해야 합니다.
+        # 에러 로그의 + where ... {'_result': {...}, 'board_article': {...}} 참고
+        article_info = res_data.get("board_article", {})
+        actual_id = article_info.get("id")
+
+        # 검증 (문자열과 숫자 비교를 위해 둘 다 str로 변환)
+        assert str(actual_id) == str(article_id), f"조회된 ID가 일치하지 않습니다. 기대: {article_id}, 실제: {actual_id}"
