@@ -6,12 +6,9 @@ stages:
 
 variables:
   PYTHONPATH: "."
-  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
-
-cache:
-  paths:
-    - .cache/pip
-    - venv/
+  CI: "true"  # config.py의 IS_CI = os.getenv("CI") == "true" 를 트리거함
+  # 여기에 팀원별로 다른 토큰을 쓸 수 있게 확장성을 열어둡니다.
+  TEST_USER: "wklee" 
 
 run_team_integration_test:
   stage: test
@@ -45,3 +42,6 @@ pages:
       - public
   rules:
     - if: $CI_COMMIT_BRANCH == "main" # 'only' 보다 권장되는 방식입니다.
+
+
+    

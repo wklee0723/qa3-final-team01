@@ -80,14 +80,34 @@ def headers():
 
 
 ## 김나라 2026.02.05
-# 기존 import 유지
-from api_automation.utils.config import COMMON_HEADERS # 사용자님의 config 로직 활용
+# 파일 최상단 import문에 아래 내용이 없다면 추가해 주세요.
+from api_automation.apis.board_api import BoardApi
+from api_automation.apis.board_actions_api import BoardActionsApi
 
+# ... (기존 팀원들의 api_client, dashboard_api, headers 코드는 그대로 둡니다) ...
+
+# 동적 headers(COMMON_HEADERS)를 사용하게 연결만 해줍니다.
 @pytest.fixture(scope="session")
 def headers():
     """
-    [팀 통합용] 
-    1. 로컬 실행 시: 각 팀원의 secrets/auth_user.json 참조
-    2. CI 실행 시: GitLab Variables에 등록된 공통 토큰 참조
+    기존 하드코딩 토큰 대신 config.py의 동적 토큰을 참조하여 
+    CI/CD 환경에서도 끊기지 않게 합니다.
     """
-    return COMMON_HEADERS # 하드코딩된 토큰 대신 config의 동적 헤더 반환
+    return COMMON_HEADERS
+
+# [사용자 추가 영역] 게시판 테스트용 Fixture
+@pytest.fixture(scope="session")
+def board_api(api_client):
+    """게시판 조회 API"""
+    return BoardApi(api_client)
+
+@pytest.fixture(scope="session")
+def board_actions_api(api_client):
+    """게시판 액션(생성/수정/삭제) API"""
+    return BoardActionsApi(api_client)
+
+### CI/CD
+#import pytest
+#from api_automation.utils.api_client import ApiClient # 경로를 api_automation 포함으로 통일
+#from api_automation.utils.config import COMMON_HEADERS # 이 줄이 반드시 있어야 합니다!
+

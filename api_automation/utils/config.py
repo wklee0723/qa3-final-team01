@@ -81,3 +81,21 @@ COMMON_HEADERS = {
 # ===== 학습 대시보드 (채은영) =====
 CLASSROOM_ID = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
 STUDENT_ID = "8867256"
+
+
+# 김나라 2026.02.05
+# ... (기존 팀원들의 코드: PROJECT_ROOT, IS_CI, USER, AUTH_TOKEN 결정 로직 유지) ...
+
+# ===== [추가] 팀 통합 CI/CD를 위한 Fallback 로직 =====
+# 만약 기존 로직에서 AUTH_TOKEN을 못 찾았거나, 
+# 다른 팀원이 공통 변수(ELICE_AUTH_TOKEN)를 사용할 경우를 대비합니다.
+if IS_CI and not os.getenv("ELICE_AUTH_TOKEN_WKLEE"):
+    COMMON_CI_TOKEN = os.getenv("ELICE_AUTH_TOKEN")
+    if COMMON_CI_TOKEN:
+        AUTH_TOKEN = COMMON_CI_TOKEN
+        # 헤더의 authorization 값도 새 토큰으로 갱신
+        COMMON_HEADERS["authorization"] = f"Bearer {AUTH_TOKEN}"
+
+# 누가 실행했는지 Allure 리포트나 로그에서 확인하기 위함
+if IS_CI:
+    USER = os.getenv("GITLAB_USER_LOGIN", USER)
