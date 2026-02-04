@@ -1,7 +1,14 @@
+import sys
+import os
+
+# 현재 파일의 부모의 부모 폴더(루트)를 경로에 추가
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 import pytest
 import requests
 import allure
 from api_automation.utils.config import BASE_REST_URL, COMMON_HEADERS, ORG_NAME
+
 
 @allure.feature("게시판 API - 조회")
 class TestBoardAPI:
