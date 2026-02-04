@@ -1,17 +1,17 @@
 # apis/dashboard_api.py
 
 from utils.api_client import ApiClient
-from utils.config import BASE_CLASSROOM_URL, BASE_DASHBOARD_URL, CLASSROOM_ID, STUDENT_ID
+from utils.config import BASE_CLASSROOM_URL, BASE_DASHBOARD_URL
 
 
 class DashboardApi:
     """
-    Dashboard API 관련 요청을 담당하는 클래스
-    - 강의 리스트 조회
-    - 학생 정보 조회
-    - 과목별 학습 현황 조회
-    - AI 분석 조회
-    - 클래스룸 정보 조회
+    Dashboard API 호출 메서드를 제공하는 Page Object
+    
+    개념:
+    - Page Object Model(POM): API 호출 로직과 테스트 로직을 분리
+    - 이 클래스는 "어떻게 API를 호출하는가"만 담당
+    - 테스트 검증 로직은 test 파일에서 처리
     """
     
     def __init__(self, api_client: ApiClient):
@@ -19,159 +19,131 @@ class DashboardApi:
         DashboardApi 초기화
         
         개념:
-        - api_client: ApiClient 객체를 받아서 HTTP 요청에 사용
-        - self: 클래스 자기 자신을 가리키는 키워드
+        - __init__: 클래스가 생성될 때 자동으로 실행되는 특수 메서드 (생성자)
+        - api_client: HTTP 요청을 보내는 클라이언트 객체
+        - self.client: 이 클래스 안에서 api_client를 사용하기 위해 저장
         """
         self.client = api_client
     
     # ==================== 강의 리스트 조회 ====================
-    def get_course_list(self, classroom_id=None, filter_title="%%", skip=0, count=40):
+    def get_course_list(self, classroom_id, filter_title, skip, count):
         """
-        클래스룸의 강의 리스트를 조회합니다.
+        클래스룸의 강의 리스트를 조회하는 API 호출
         
         개념:
-        - classroom_id: 어떤 클래스룸의 강의를 볼지 지정 (기본값: config의 CLASSROOM_ID)
-        - filter_title: 강의 제목 필터 ("%%"는 모든 강의를 의미)
-        - skip: 건너뛸 개수 (페이지네이션용)
-        - count: 가져올 개수
+        - endpoint: API의 구체적인 경로 (/classroom/{id}/course)
+        - params: URL 뒤에 ?key=value 형태로 붙는 쿼리 파라미터
+        - GET 요청: 데이터를 조회할 때 사용하는 HTTP 메서드
         
         Args:
-            classroom_id (str, optional): 클래스룸 ID. 기본값은 config의 CLASSROOM_ID
-            filter_title (str): 강의 제목 필터. 기본값 "%%"
-            skip (int): 건너뛸 개수. 기본값 0
-            count (int): 가져올 개수. 기본값 40
+            classroom_id (str): 클래스룸 ID
+            filter_title (str): 강의 제목 필터 ("%%"는 모든 강의)
+            skip (int): 건너뛸 개수 (페이지네이션)
+            count (int): 가져올 개수
         
         Returns:
-            Response: requests 라이브러리의 Response 객체
+            Response: HTTP 응답 객체 (status_code, json() 등 포함)
         """
-        if classroom_id is None:
-            classroom_id = CLASSROOM_ID
-        
-        # 엔드포인트 구성
         endpoint = f"/classroom/{classroom_id}/course"
         url = f"{BASE_CLASSROOM_URL}{endpoint}"
         
-        # 쿼리 파라미터 (URL 뒤에 ?key=value 형태로 붙는 값들)
         params = {
             'filter_title': filter_title,
             'skip': skip,
             'count': count
         }
         
-        # GET 요청 실행
         return self.client.session.get(url, params=params)
     
     # ==================== 학생 정보 조회 ====================
-    def get_student_info(self, student_id=None, classroom_id=None):
+    def get_student_info(self, student_id, classroom_id):
         """
-        학생의 정보, 학습 진행률, 점수를 조회합니다.
+        학생의 정보, 학습 진행률, 점수를 조회하는 API 호출
         
         개념:
-        - student_id: 조회할 학생의 ID
-        - classroom_id: 어떤 클래스룸에서의 정보를 볼지 지정
+        - f-string: 문자열 안에 변수를 넣는 방법 (f"text {variable}")
+        - params: 서버에 전달할 파라미터를 딕셔너리로 구성
         
         Args:
-            student_id (str, optional): 학생 ID. 기본값은 config의 STUDENT_ID
-            classroom_id (str, optional): 클래스룸 ID. 기본값은 config의 CLASSROOM_ID
+            student_id (str): 학생 ID
+            classroom_id (str): 클래스룸 ID
         
         Returns:
-            Response: requests 라이브러리의 Response 객체
+            Response: HTTP 응답 객체
         """
-        if student_id is None:
-            student_id = STUDENT_ID
-        if classroom_id is None:
-            classroom_id = CLASSROOM_ID
-        
-        # 엔드포인트 구성
         endpoint = f"/student/{student_id}"
         url = f"{BASE_DASHBOARD_URL}{endpoint}"
         
-        # 쿼리 파라미터
         params = {
             'classroom_id': classroom_id
         }
         
-        # GET 요청 실행
         return self.client.session.get(url, params=params)
     
     # ==================== 과목별 학습 현황 조회 ====================
-    def get_course_progress_list(self, student_id=None, classroom_id=None, offset=0, count=5):
+    def get_course_progress_list(self, student_id, classroom_id, offset, count):
         """
-        학생의 과목별 학습 현황을 조회합니다.
+        학생의 과목별 학습 현황을 조회하는 API 호출
         
         개념:
-        - offset: 건너뛸 개수 (skip과 비슷하지만 API마다 이름이 다를 수 있음)
-        - count: 가져올 개수
+        - offset: skip과 비슷한 개념, API마다 용어가 다를 수 있음
+        - 페이지네이션: 많은 데이터를 나눠서 가져오는 기법
         
         Args:
-            student_id (str, optional): 학생 ID. 기본값은 config의 STUDENT_ID
-            classroom_id (str, optional): 클래스룸 ID. 기본값은 config의 CLASSROOM_ID
-            offset (int): 건너뛸 개수. 기본값 0
-            count (int): 가져올 개수. 기본값 5
+            student_id (str): 학생 ID
+            classroom_id (str): 클래스룸 ID
+            offset (int): 건너뛸 개수
+            count (int): 가져올 개수
         
         Returns:
-            Response: requests 라이브러리의 Response 객체
+            Response: HTTP 응답 객체
         """
-        if student_id is None:
-            student_id = STUDENT_ID
-        if classroom_id is None:
-            classroom_id = CLASSROOM_ID
-        
-        # 엔드포인트 구성
         endpoint = f"/student/{student_id}/course"
         url = f"{BASE_DASHBOARD_URL}{endpoint}"
         
-        # 쿼리 파라미터
         params = {
             'classroom_id': classroom_id,
             'offset': offset,
             'count': count
         }
         
-        # GET 요청 실행
         return self.client.session.get(url, params=params)
     
     # ==================== AI 분석 조회 ====================
     def get_ai_analysis(self, task_id):
         """
-        AI 분석 결과를 조회합니다.
+        AI 분석 결과를 조회하는 API 호출
         
         개념:
-        - task_id: 분석 작업의 고유 ID
+        - task_id: 분석 작업의 고유 식별자
+        - 파라미터 없는 GET 요청: URL만으로 데이터 조회
         
         Args:
             task_id (str): 작업 ID
         
         Returns:
-            Response: requests 라이브러리의 Response 객체
+            Response: HTTP 응답 객체
         """
-        # 엔드포인트 구성
         endpoint = f"/task/{task_id}"
         url = f"{BASE_DASHBOARD_URL}{endpoint}"
         
-        # GET 요청 실행 (파라미터 없음)
         return self.client.session.get(url)
     
     # ==================== 클래스룸 정보 조회 ====================
-    def get_classroom_info(self, classroom_id=None):
+    def get_classroom_info(self, classroom_id):
         """
-        클래스룸의 상세 정보를 조회합니다.
+        클래스룸의 상세 정보를 조회하는 API 호출
         
         개념:
-        - classroom_id: 조회할 클래스룸의 ID
+        - 단순 조회 API: classroom_id만으로 정보 가져오기
         
         Args:
-            classroom_id (str, optional): 클래스룸 ID. 기본값은 config의 CLASSROOM_ID
+            classroom_id (str): 클래스룸 ID
         
         Returns:
-            Response: requests 라이브러리의 Response 객체
+            Response: HTTP 응답 객체
         """
-        if classroom_id is None:
-            classroom_id = CLASSROOM_ID
-        
-        # 엔드포인트 구성
         endpoint = f"/classroom/{classroom_id}"
         url = f"{BASE_DASHBOARD_URL}{endpoint}"
         
-        # GET 요청 실행 (파라미터 없음)
         return self.client.session.get(url)
