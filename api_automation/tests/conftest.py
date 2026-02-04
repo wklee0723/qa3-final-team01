@@ -74,3 +74,20 @@ def headers():
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36',
         'X-Elice-Org-Name-Short': 'qatrack',
     }
+
+
+
+
+
+## 김나라 2026.02.05
+# 기존 import 유지
+from api_automation.utils.config import COMMON_HEADERS # 사용자님의 config 로직 활용
+
+@pytest.fixture(scope="session")
+def headers():
+    """
+    [팀 통합용] 
+    1. 로컬 실행 시: 각 팀원의 secrets/auth_user.json 참조
+    2. CI 실행 시: GitLab Variables에 등록된 공통 토큰 참조
+    """
+    return COMMON_HEADERS # 하드코딩된 토큰 대신 config의 동적 헤더 반환
