@@ -1,0 +1,111 @@
+{
+  "info": {
+    "_postman_id": "62fea6ed-7065-4fe1-8931-cf4ba7296f0b",
+    "name": "teamproject",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "51158793",
+    "_collection_link": "https://go.postman.co/collection/51158793-62fea6ed-7065-4fe1-8931-cf4ba7296f0b?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "수업일정에서 1팀 강의실 참여",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOjg4NjgxNzAsIm5vbmNlIjoiakJYaENnWXNDZkk5Q1FteCIsImlhdCI6MTc2NTI3NjAyNiwiaXNzIjoiZWxpY2UtYWNjb3VudC1hcGkifQ.yFmLvQmRUDxGeGbVdTa24eIzJoxwJRkPxYQWt8-2EU8",
+            "type": "text"
+          },
+          {
+            "key": "x-elice-org-name-short",
+            "value": "qatrack",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "https://api-rest.elice.io/org/qatrack/course/lectureroom/get/?lectureroom_id=135107",
+          "protocol": "https",
+          "host": [
+            "api-rest",
+            "elice",
+            "io"
+          ],
+          "path": [
+            "org",
+            "qatrack",
+            "course",
+            "lectureroom",
+            "get",
+            ""
+          ],
+          "query": [
+            {
+              "key": "lectureroom_id",
+              "value": "135107"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "수업일정 캘린더 get",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
+    },
+    {
+      "name": "클래스홈에서 학습현황 모든 목록 가져오기",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
+    },
+    {
+      "name": "클래스홈에서 보이는 게시판 목록",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOjg4NjgxNzAsIm5vbmNlIjoiakJYaENnWXNDZkk5Q1FteCIsImlhdCI6MTc2NTI3NjAyNiwiaXNzIjoiZWxpY2UtYWNjb3VudC1hcGkifQ.yFmLvQmRUDxGeGbVdTa24eIzJoxwJRkPxYQWt8-2EU8",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "https://api-classroom.elice.io/classroom/a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc/article?filter_title=%25%25&skip=0&count=3",
+          "protocol": "https",
+          "host": [
+            "api-classroom",
+            "elice",
+            "io"
+          ],
+          "path": [
+            "classroom",
+            "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc",
+            "article"
+          ],
+          "query": [
+            {
+              "key": "filter_title",
+              "value": "%25%25"
+            },
+            {
+              "key": "skip",
+              "value": "0"
+            },
+            {
+              "key": "count",
+              "value": "3"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
