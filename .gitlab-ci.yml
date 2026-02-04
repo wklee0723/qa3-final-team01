@@ -1,0 +1,43 @@
+image: python:3.11
+
+stages:
+  - test
+  - report
+
+# 전역 변수 설정
+variables:
+  # ModuleNotFoundError 해결을 위한 루트 경로 추가
+  PYTHONPATH: "."
+
+# 통합 테스트 실행 작업
+run_team_tests:
+  stage: test
+  before_script:
+    - pip install --upgrade pip
+    - pip install requests pytest allure-pytest
+    # 프로젝트에 requirements.txt가 있다면 아래 주석 해제
+    # - pip install -r requirements.txt
+  script:
+    # 1. api_automation/tests 폴더 내의 test_*.py 실행
+    # 2. kobuk 폴더 내의 test_*.py 실행
+    # 두 경로를 한꺼번에 지정하여 결과를 통합합니다.
+    - pytest api_automation/tests kobuk --alluredir=./allure-results
+  artifacts:
+    when: always
+    paths:
+      - allure-results/
+    expire_in: 7 days
+
+# Allure 리포트 생성 및 GitLab Pages 배포
+pages:
+  stage: report
+  needs: ["run_team_tests"]
+  script:
+    - curl -o allure-commandline.tgz -L https://github.com/allure-framework/allure2/releases/download/2.21.0/allure-2.21.0.tgz
+    - tar -zxvf allure-commandline.tgz
+    - ./allure-2.21.0/bin/allure generate allure-results -o public
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
