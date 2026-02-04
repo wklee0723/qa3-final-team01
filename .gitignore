@@ -8,3 +8,5 @@ __pycache__/
 
 # pytest 캐시
 .pytest_cache/
+
+# load_test

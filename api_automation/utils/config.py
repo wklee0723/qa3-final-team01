@@ -1,13 +1,52 @@
 import os
 import json
+import getpass
 
-PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-AUTH_PATH = os.path.join(PROJECT_ROOT, "secrets", "auth.json")
 
-with open(AUTH_PATH, "r", encoding="utf-8") as f:
-    auth_data = json.load(f)
+# ===== Project Root (반드시 최상단) =====
+PROJECT_ROOT = os.path.dirname(
+    os.path.dirname(
+        os.path.dirname(os.path.abspath(__file__))
+    )
+)
+# ===== CI 여부 판단 =====
+IS_CI = os.getenv("CI") == "true"
 
-AUTH_TOKEN = auth_data.get("auth_token")
+# ===== 사용자 결정 =====
+if IS_CI:
+    # ✅ GitLab CI에서는 무조건 wklee
+    USER = "wklee"
+    AUTH_TOKEN = os.getenv("ELICE_AUTH_TOKEN_WKLEE")
+else:
+    # 로컬 개발자는 OS 계정명
+    USER = getpass.getuser()
+
+    AUTH_PATH = os.path.join(
+        PROJECT_ROOT,
+        "secrets",
+        f"auth_{USER}.json"
+    )
+
+    if not os.path.exists(AUTH_PATH):
+        raise FileNotFoundError(
+            f"Auth file not found: {AUTH_PATH}\n"
+            f"Create secrets/auth_{USER}.json"
+        )
+
+    with open(AUTH_PATH, "r", encoding="utf-8") as f:
+        AUTH_TOKEN = json.load(f).get("auth_token")
+
+# ===== 공통 검증 =====
+if not AUTH_TOKEN:
+    raise RuntimeError("AUTH_TOKEN is empty or not set")
+
+__all__ = [
+    "PROJECT_ROOT",
+    "USER",
+    "AUTH_TOKEN"
+]
+
+print(f"[DEBUG] USER = {USER}")
 
 # ===== 인증 / 조직 =====
 ORG_NAME = "qatrack"
@@ -15,6 +54,7 @@ ORG_NAME = "qatrack"
 # ===== Base URLs =====
 BASE_CLASSROOM_URL = "https://api-classroom.elice.io"
 BASE_REST_URL = "https://api-rest.elice.io"
+BASE_COURSE_URL = "https://api-course.elice.io"
 
 # ===== 공통 헤더 =====
 COMMON_HEADERS = {

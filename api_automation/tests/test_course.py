@@ -1,4 +1,4 @@
-# tests/test_course_api.py
+# tests/test_course.py
 import pytest
 from utils.api_client import ApiClient
 from apis.course_api import CourseApi
