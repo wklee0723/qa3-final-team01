@@ -21,3 +21,22 @@ def get_schedule(token, classroom_id):
     
     response = requests.get(url, params=params, headers=headers)
     return response
+
+def get_lecture_room_info(token, lectureroom_id):
+    url = "https://api-rest.elice.io/org/qatrack/course/lectureroom/get/"
+    
+    # 2. 쿼리 파라미터 (lectureroom_id=135107)
+    params = {
+        "lectureroom_id": lectureroom_id
+    }
+    
+    # 3. 헤더 설정 (이미지와 동일하게)
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "x-elice-org-name-short": "qatrack",
+        "User-Agent": "PostmanRuntime/7.51.0",
+        "Accept": "*/*"
+    }
+    
+    response = requests.get(url, params=params, headers=headers)
+    return response
