@@ -1,21 +1,25 @@
-import pytest
-import allure
-import json
 import os
 import sys
 
-# 1. 프로젝트 최상위 경로를 파이썬이 찾을 수 있게 등록합니다.
-# 이 코드가 있어야 팀원들이 만든 'api_automation' 폴더를 인식합니다.
-root_path = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if root_path not in sys.path:
-    sys.path.insert(0, root_path)
+# 1. [해결사] 파이썬이 'utils'를 찾을 때 'api_automation' 폴더 안을 먼저 뒤지게 합니다.
+current_path = os.path.dirname(os.path.abspath(__file__)) # kobuk 폴더
+root_path = os.path.dirname(current_path) # 최상위 폴더
+api_path = os.path.join(root_path, "api_automation") # 팀원들 폴더
 
-# 2. [핵심] 다른 폴더에 있는 conftest.py를 참조하라는 명령어입니다.
-# 파일 내부에 이 설정을 넣으면 별도의 conftest.py 파일 없이도 api_client를 쓸 수 있습니다.
+# 시스템 경로에 팀원들 폴더와 최상위 폴더를 모두 등록합니다.
+sys.path.insert(0, root_path)
+sys.path.insert(0, api_path)
+
+import pytest
+import allure
+import json
+
+# 2. 다른 폴더 conftest 참조
 pytest_plugins = ["api_automation.tests.conftest"]
 
-# 3. 경로 수정된 임포트
+# 3. 설정값 임포트
 from api_automation.utils.config import BASE_REST_URL, ORG_NAME
+
 
 @allure.feature("게시판 API")
 @allure.story("게시글 상세 조회")
