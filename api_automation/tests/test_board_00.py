@@ -35,7 +35,7 @@ class TestBoard:
     @allure.story("2. 게시글 상세 조회")
     def test_get_board_article_detail_success(self, board_api):
         """TC-BD-12: 게시글 상세 데이터 로드 검증"""
-        article_id = "67162"
+        article_id = "67214"
 
         with allure.step(f"게시글 상세 조회 요청 (ID: {article_id})"):
             response = board_api.get_board_article_detail(article_id)
