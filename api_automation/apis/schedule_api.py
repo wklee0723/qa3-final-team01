@@ -1,7 +1,7 @@
 from utils.api_client import ApiClient
 from utils.config import BASE_CLASSROOM_URL, BASE_REST_URL, ORG_NAME
 
-class SchedulesApi:
+class SchedulesApi: 
     LECTURE_ROOM_ID = 135107
     def __init__(self, api_client: ApiClient):
         self.client = api_client 
