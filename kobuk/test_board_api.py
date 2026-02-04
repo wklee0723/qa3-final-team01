@@ -1,37 +1,38 @@
-import requests
 import pytest
 import allure
 import json
+from api_automation.utils.config import BASE_REST_URL, ORG_NAME
 
-@allure.feature("게시판 API 테스트")  # 기능을 구분하기 쉽게 이름을 바꿨습니다.
-@allure.story("게시판 데이터 조회")
-def test_get_board_detail():
-    url = "https://api-rest.elice.io/org/qatrack/course/get/"
-    params = {"course_id": "768575"}
-    headers = {
-        "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOjg4NjU3MTksIm5vbmNlIjoiUnIybzVHZ1pYT0pVUUp5aSIsImlhdCI6MTc2NzM0NjUwMCwiaXNzIjoiZWxpY2UtYWNjb3VudC1hcGkifQ.Kjwf7y_VAjn48gnRBjU9kcALHOaP_w1f7_cd2zUnUqI"
-    }
-
-    with allure.step("API 요청 전송"):
-        response = requests.get(url, params=params, headers=headers)
-
-    try:
-        with allure.step("응답 코드 검증"):
-            # 실패 시 에러 메시지와 함께 AssertionError 발생
-            assert response.status_code == 200, f"상태 코드 에러: {response.status_code}"
+@allure.feature("게시판 API")
+@allure.story("게시글 상세 조회")
+# 1. api_client fixture를 인자로 받습니다 (자동 로그인 완료된 상태)
+def test_get_board_article(api_client):
+    """
+    팀의 공용 ApiClient와 Config를 사용하는 최적화된 테스트
+    """
+    # 2. 고정된 값은 변수로 관리
+    article_id = "8865719"
     
-    except AssertionError as e:
-        # 실패 시 응답 본문을 리포트에 첨부 (스크린샷 대용)
+    # 3. 팀원들이 정의한 BASE_REST_URL과 ORG_NAME을 사용하여 URL 조립
+    url = f"{BASE_REST_URL}/org/{ORG_NAME}/board/article/get/{article_id}/"
+    
+    with allure.step(f"게시글 {article_id} 상세 정보 요청"):
+        # 4. api_client.session을 사용하면 COMMON_HEADERS가 자동으로 붙습니다.
+        response = api_client.session.get(url)
+
+    with allure.step("응답 데이터 검증"):
+        assert response.status_code == 200
+        
+        data = response.json()
         allure.attach(
-            body=json.dumps(response.json(), indent=4, ensure_ascii=False),
-            name="실패 응답 데이터 (Response Body)",
+            body=json.dumps(data, indent=4, ensure_ascii=False),
+            name="API Response",
             attachment_type=allure.attachment_type.JSON
         )
-        raise e 
-
-    with allure.step("응답 데이터 확인"):
-        allure.attach(
-            body=response.text,
-            name="정상 응답 데이터",
-            attachment_type=allure.attachment_type.TEXT
-        )
+        
+        # 5. 팀원들 스타일의 상세 검증 (Assertion)
+        assert "article" in data, "응답에 'article' 필드가 없습니다."
+        assert data["article"]["id"] == int(article_id)
+        
+        # 제목이 비어있지 않은지 확인 (팀원들 코드 스타일 반영)
+        assert data["article"].get("title"), "게시글 제목이 비어있습니다."
