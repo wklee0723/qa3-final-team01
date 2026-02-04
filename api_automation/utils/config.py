@@ -55,6 +55,7 @@ ORG_NAME = "qatrack"
 BASE_CLASSROOM_URL = "https://api-classroom.elice.io"
 BASE_REST_URL = "https://api-rest.elice.io"
 BASE_COURSE_URL = "https://api-course.elice.io"
+BASE_DASHBOARD_URL = "https://api-dashboard.elice.io" 
 
 # ===== 공통 헤더 =====
 COMMON_HEADERS = {
@@ -75,3 +76,8 @@ COMMON_HEADERS = {
     "priority": "u=1, i",
     "x-elice-org-name-short": "qatrack"
 }
+
+
+# ===== 학습 대시보드 (채은영) =====
+CLASSROOM_ID = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
+STUDENT_ID = "8867256"
