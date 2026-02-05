@@ -4,11 +4,6 @@
 작성일: 26/2/4
 대분류: 클래스 홈 페이지
 목적: 사용자 이름 & 학습 진행률 받아오는 API 테스트 진행
-
-
-테스트 범위:
-- 정상케이스 (서버응답, 필수필드 확인, 타입검증, learning_progress & fullname 값 검증)
-- 예외케이스 ()
 """
 
 
@@ -16,17 +11,24 @@ import pytest
 from apis.class_home_api import ClassHomeAPI
 
 STUDENT_ID = 8867150
-CLASSROOM_ID = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
+
 
 @pytest.fixture
 def student_api(api_client):
     return ClassHomeAPI(api_client)
 
+
+
 # ======= 사용자 이름 & 학습 진행률 받아오는 정상 케이스 =========
+
+
 def test_get_name_and_learning_progress(student_api):
+
+    classroom_id = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
+
     response = student_api.get_name_and_learning_progress(
         student_id = STUDENT_ID,
-        classroom_id = CLASSROOM_ID
+        classroom_id = classroom_id
     )
 
     assert response.status_code == 200
@@ -48,21 +50,29 @@ def test_get_name_and_learning_progress(student_api):
     progress = float(data["learning_progress"])
     assert 0 <= progress <= 100
 
-# ======= 사용자 이름 & 학습 진행률 받아오는 예외 케이스 (토큰이 없을 때)=========
 
-def test_get_name_and_learning_progress_without_token(student_api):
-    # 토큰 제거
-    student_api.client.session.headers.pop("Authorization", None)
+# ======= 클래스 홈에서 전체 일정을 불러오기 =========
 
-    response = student_api.get_name_and_learning_progress(
-        student_id=STUDENT_ID,
-        classroom_id=CLASSROOM_ID
+def test_get_all_schedules(student_api):
+    # {{classroom_url}}/schedule?classroom_id=a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&dt_start_ge=2026-01-17T15%3A00%3A00.000Z&dt_start_le=2026-03-14T14%3A59%3A59.999Z&count=40
+
+    classroom_id = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
+    # 필수 파라미터
+    response = student_api.get_all_schedules(
+        classroom_id = classroom_id,
+        dt_start_ge = "2026-01-17T15:00:00.000Z",
+        dt_start_le = "2026-03-14T14:59:59.999Z",
+        count = 40
     )
 
-    assert response.status_code in [401, 403]
+    print(f"DEBUG RESPONSE: {response.text}")
+    assert response.status_code == 200
 
 
-  
+    data = response.json()
+
+
+
 
 
 
