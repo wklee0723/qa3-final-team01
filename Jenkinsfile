@@ -43,7 +43,10 @@ pipeline {
 
         stage('Allure Report') {
             steps {
-                allure includeProperties: false, results: [[path: 'allure-results']]
+                // 'allure'는 위 Tools 설정에서 정한 Name과 일치해야 합니다.
+                script {
+                    allure includeProperties: false, jdk: '', results: [[path: 'allure-results']]
+                }
             }
         }
     }
