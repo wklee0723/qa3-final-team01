@@ -2,6 +2,16 @@ import pytest
 import allure
 import pprint  # 응답 데이터를 구조화하여 출력하기 위해 사용
 
+import pytest
+from api_automation.apis.board_api import BoardApi
+from api_automation.utils.api_client import ApiClient
+
+@pytest.fixture
+def board_api():
+    return BoardApi(ApiClient())
+
+
+
 @allure.feature("게시판 API 테스트 - 조회")
 class TestBoard:
 
