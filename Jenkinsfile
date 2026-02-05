@@ -1,11 +1,6 @@
 pipeline {
-    agent {
-        docker {
-            image 'python:3.12-slim'
-            // 컨테이너 내부에서 root 권한으로 실행하여 권한 문제를 방지합니다.
-            args '-u root'
-        }
-    }
+    // 1. Docker 에이전트 대신 any를 사용합니다 (호스트의 Docker CLI 활용)
+    agent any
 
     environment {
         PYTHON_ENV = "venv"
@@ -28,23 +23,19 @@ pipeline {
             }
         }
 
-        stage('Setup Python Environment') {
-            steps {
-                // 서버에 직접 설치된 python3를 사용하여 venv 생성
-                sh '''
-                python3 -m venv ${PYTHON_ENV}
-                . ${PYTHON_ENV}/bin/activate
-                pip install --upgrade pip
-                pip install pytest allure-pytest pyautogui python3-Xlib requests
-                '''
-            }
-        }
-
-        stage('Run Pytest') {
+        // 2. 이 단계에서 Docker 컨테이너를 '직접' 실행하여 그 안에서 테스트를 수행합니다.
+        stage('Run Test in Docker') {
             steps {
                 sh '''
-                . ${PYTHON_ENV}/bin/activate
+                docker run --rm \
+                -u root \
+                -v ${WORKSPACE}:/app \
+                -w /app \
+                python:3.12-slim bash -c "
+                pip install --upgrade pip && \
+                pip install pytest allure-pytest pyautogui python3-Xlib requests && \
                 pytest --alluredir=allure-results || true
+                "
                 '''
             }
         }
@@ -60,7 +51,11 @@ pipeline {
         always {
             archiveArtifacts artifacts: 'allure-results/**', allowEmptyArchive: true
         }
-        success { echo "Build succeeded 🎉" }
-        failure { echo "Build failed 😢" }
+        success {
+            echo "Build succeeded 🎉"
+        }
+        failure {
+            echo "Build failed 😢"
+        }
     }
 }
