@@ -1,3 +1,11 @@
+#파일명: board_api.py
+#작성자: 김나라
+#작성일: 26/2/5
+#대분류: 게시판 메뉴
+#목적: 게시판 접속 & 게시글 조회 (정상/엣지) API 테스트 코드
+
+
+
 from api_automation.utils.config import BASE_REST_URL, ORG_NAME
 
 class BoardApi:
