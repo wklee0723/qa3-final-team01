@@ -32,21 +32,22 @@ pipeline {
                 -v ${WORKSPACE}:/app \
                 -w /app \
                 python:3.12-slim bash -c "
-                # 1. 시스템 의존성 설치
-                apt-get update && apt-get install -y xvfb libx11-6 libxcomposite1 libasound2 && \
+                # 1. 일단 뭐가 어디 있는지 다 보여줘 (디버깅)
+                echo '--- [현재 위치 확인] ---' && pwd && \
+                echo '--- [전체 파일 목록 확인] ---' && ls -F && \
                 
-                # 2. 패키지 설치
+                # 2. 만약 api_automation 폴더가 보인다면 그 안을 확인
+                echo '--- [api_automation 내부 확인] ---' && \
+                ls -R | grep -A 5 'api_automation' || echo 'api_automation 폴더 없음' && \
+                
+                # 3. 환경 구축
+                apt-get update && apt-get install -y xvfb libx11-6 libxcomposite1 libasound2 && \
                 pip install --upgrade pip && \
                 pip install pytest allure-pytest pyautogui python3-Xlib requests && \
                 
-                # 3. 경로 및 파일 확인 (디버깅용)
-                echo '--- [구조 확인] ---' && \
-                ls -d api_automation/tests && \
-                
-                # 4. 테스트 실행
-                # api_automation/tests 폴더를 직접 지정하여 테스트 수집을 강제합니다.
+                # 4. 유연하게 실행 (폴더를 못 찾을 경우를 대비해 루트에서 검색 실행)
                 xvfb-run --server-args='-screen 0 1024x768x24' \
-                pytest api_automation/tests --alluredir=allure-results || true
+                pytest . --alluredir=allure-results || true
                 "
                 '''
             }
