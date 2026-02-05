@@ -13,9 +13,7 @@ PROJECT_ROOT = os.path.dirname(
 IS_CI = os.getenv("CI") == "true"
 
 # ===== 사용자 결정 =====
-<<<<<<< api_automation/utils/config.py
 if IS_CI:    
-    USER = "wklee"
     AUTH_TOKEN = os.getenv("ELICE_AUTH_TOKEN")
 else:
     # 로컬 개발자는 OS 계정명
