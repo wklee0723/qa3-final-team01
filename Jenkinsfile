@@ -21,7 +21,7 @@ pipeline {
                 git(
                     url: 'https://kdt-gitlab.elice.io/qa_track/class_03/qa3_final_project/team_01/qa3-final-team01.git',
                     branch: 'dev',
-                    credentialsId: 'mrcKytVSVcxLkVXRp5By'
+                    credentialsId: 'ML7y9m5EzPPz4yuXg5an'
                 )
             }
         }
