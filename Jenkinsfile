@@ -1,10 +1,5 @@
 pipeline {
-    agent {
-        docker {
-            image 'python:3.12-slim'
-            args '-u root'
-        }
-    }
+    agent any  // docker { image ... } 블록을 제거합니다.
 
     environment {
         PYTHON_ENV = "venv"
@@ -29,6 +24,7 @@ pipeline {
 
         stage('Setup Python Environment') {
             steps {
+                // 서버에 직접 설치된 python3를 사용하여 venv 생성
                 sh '''
                 python3 -m venv ${PYTHON_ENV}
                 . ${PYTHON_ENV}/bin/activate
@@ -58,11 +54,7 @@ pipeline {
         always {
             archiveArtifacts artifacts: 'allure-results/**', allowEmptyArchive: true
         }
-        success {
-            echo "Build succeeded 🎉"
-        }
-        failure {
-            echo "Build failed 😢"
-        }
+        success { echo "Build succeeded 🎉" }
+        failure { echo "Build failed 😢" }
     }
 }
