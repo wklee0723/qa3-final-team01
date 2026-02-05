@@ -1,5 +1,11 @@
 pipeline {
-    agent any  // docker { image ... } 블록을 제거합니다.
+    agent {
+        docker {
+            image 'python:3.12-slim'
+            // 컨테이너 내부에서 root 권한으로 실행하여 권한 문제를 방지합니다.
+            args '-u root'
+        }
+    }
 
     environment {
         PYTHON_ENV = "venv"
