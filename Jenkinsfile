@@ -1,5 +1,10 @@
 pipeline {
-    agent any
+    agent {
+        docker {
+            image 'python:3.12-slim'
+            args '-u root'
+    }
+    }
 
     environment {
         PYTHON_ENV = "venv"
