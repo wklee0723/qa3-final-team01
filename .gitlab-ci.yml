@@ -1,32 +1,23 @@
-stages:
-  - test
-  - report
+build-job:
+  stage: build
+  script:
+    - echo "Hello, $GITLAB_USER_LOGIN!"
 
-pytest-test:
+test-job1:
   stage: test
-  image: python:3.10
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "dev"'
-    - if: '$CI_COMMIT_BRANCH == "master"'
   script:
-    - pip install pytest allure-pytest
-    - pytest --alluredir=allure-results
-  artifacts:
-    when: always
-    paths:
-      - allure-results
+    - echo "This job tests something"
 
-allure-report:
-  stage: report
-  image: frankescobar/allure-docker-service
-  needs:
-    - pytest-test
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "dev"'
-    - if: '$CI_COMMIT_BRANCH == "master"'
+test-job2:
+  stage: test
   script:
-    - allure generate allure-results -o allure-report --clean
-  artifacts:
-    when: always
-    paths:
-      - allure-report
+    - echo "This job tests something, but takes more time than test-job1."
+    - echo "After the echo commands complete, it runs the sleep command for 20 seconds"
+    - echo "which simulates a test that runs 20 seconds longer than test-job1"
+    - sleep 20
+
+deploy-prod:
+  stage: deploy
+  script:
+    - echo "This job deploys something from the $CI_COMMIT_BRANCH branch."
+  environment: production
