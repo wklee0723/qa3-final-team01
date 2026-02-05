@@ -27,39 +27,9 @@ def dashboard_api(api_client):
     
     개념:
     - dashboard_api를 만들 때 위의 api_client를 자동으로 받아옴
-    - 이렇게 하면 모든 테스트에서 dashboard_api를 간편하게 사용 가능
+    -dashboard_api를 간편하게 사용 가능
     """
     return DashboardApi(api_client)
-
-
-@pytest.fixture
-def headers():
-    """
-    API 요청에 필요한 HTTP 헤더
-    
-    개념:
-    - headers: HTTP 요청 시 함께 보내는 메타정보
-    - Authorization: 인증 토큰 (Bearer 방식)
-    - scope가 없으면 매 테스트마다 새로 생성됨
-    """
-    return {
-        'Accept': '*/*',
-        'Accept-Encoding': 'gzip, deflate, br, zstd',
-        'Accept-Language': 'ko-KR,ko;q=0.9,en-US;q=0.8,en;q=0.7',
-        'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOjg4NjcyNTYsIm5vbmNlIjoibXl3MkY5OUtvOUpiUnp2SSIsImlhdCI6MTc2NjAyODM4NCwiaXNzIjoiZWxpY2UtYWNjb3VudC1hcGkifQ.wOMdX4eIZH_yNhHpoSOZSRdbRkV6oXgiNt7uNTrSrCM',
-        'Cache-Control': 'no-cache',
-        'Origin': 'https://qatrack.elice.io',
-        'Pragma': 'no-cache',
-        'Referer': 'https://qatrack.elice.io/',
-        'Sec-Ch-Ua': '"Not(A:Brand";v="8", "Chromium";v="144", "Google Chrome";v="144"',
-        'Sec-Ch-Ua-Mobile': '?0',
-        'Sec-Ch-Ua-Platform': '"Windows"',
-        'Sec-Fetch-Dest': 'empty',
-        'Sec-Fetch-Mode': 'cors',
-        'Sec-Fetch-Site': 'same-site',
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36',
-        'X-Elice-Org-Name-Short': 'qatrack',
-    }
 
 
 
