@@ -6,6 +6,7 @@
       <elementProp name="TestPlan.user_defined_variables" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
         <collectionProp name="Arguments.arguments"/>
       </elementProp>
+      <boolProp name="TestPlan.functional_mode">false</boolProp>
     </TestPlan>
     <hashTree>
       <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Thread Group">
@@ -62,7 +63,7 @@
           <boolProp name="TransactionController.includeTimers">false</boolProp>
         </TransactionController>
         <hashTree>
-          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="1. 과목정보 조회 - SANDBOX (GET)">
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="1. 과목정보 조회 - SANDBOX (GET)" enabled="true">
             <stringProp name="TestPlan.comments">GET https://api-classroom.elice.io/classroom/a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc/course/768575</stringProp>
             <stringProp name="HTTPSampler.domain">api-classroom.elice.io</stringProp>
             <stringProp name="HTTPSampler.path">/classroom/a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc/course/768575</stringProp>
@@ -75,7 +76,7 @@
             </elementProp>
           </HTTPSamplerProxy>
           <hashTree/>
-          <TestAction guiclass="TestActionGui" testclass="TestAction" testname="Think Time">
+          <TestAction guiclass="TestActionGui" testclass="TestAction" testname="Think Time" enabled="true">
             <intProp name="ActionProcessor.action">1</intProp>
             <intProp name="ActionProcessor.target">0</intProp>
             <stringProp name="ActionProcessor.duration">1000</stringProp>
@@ -87,7 +88,7 @@
             </UniformRandomTimer>
             <hashTree/>
           </hashTree>
-          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="=====시험 상태 체크=====">
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="=====시험 상태 체크=====" enabled="true">
             <stringProp name="HTTPSampler.domain">api-course.elice.io</stringProp>
             <stringProp name="HTTPSampler.path">/lecture/6658973/stats</stringProp>
             <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
@@ -165,7 +166,7 @@
             </elementProp>
           </HTTPSamplerProxy>
           <hashTree/>
-          <TestAction guiclass="TestActionGui" testclass="TestAction" testname="Think Time">
+          <TestAction guiclass="TestActionGui" testclass="TestAction" testname="Think Time" enabled="true">
             <intProp name="ActionProcessor.action">1</intProp>
             <intProp name="ActionProcessor.target">0</intProp>
             <stringProp name="ActionProcessor.duration">1000</stringProp>
@@ -177,7 +178,7 @@
             </UniformRandomTimer>
             <hashTree/>
           </hashTree>
-          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="=====시험 상태 체크=====">
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="=====시험 상태 체크=====" enabled="true">
             <stringProp name="HTTPSampler.domain">api-course.elice.io</stringProp>
             <stringProp name="HTTPSampler.path">/lecture/6658973/stats</stringProp>
             <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
@@ -235,7 +236,7 @@
             </HeaderManager>
             <hashTree/>
           </hashTree>
-          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="3. 테스트 시작하기 enter">
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="3. 테스트 시작하기 enter" enabled="true">
             <stringProp name="HTTPSampler.path">/org/qatrack/user/lecture/test/enter/</stringProp>
             <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
             <stringProp name="HTTPSampler.method">POST</stringProp>
@@ -254,7 +255,7 @@
             </elementProp>
           </HTTPSamplerProxy>
           <hashTree/>
-          <TestAction guiclass="TestActionGui" testclass="TestAction" testname="Think Time">
+          <TestAction guiclass="TestActionGui" testclass="TestAction" testname="Think Time" enabled="true">
             <intProp name="ActionProcessor.action">1</intProp>
             <intProp name="ActionProcessor.target">0</intProp>
             <stringProp name="ActionProcessor.duration">1000</stringProp>
@@ -266,7 +267,7 @@
             </UniformRandomTimer>
             <hashTree/>
           </hashTree>
-          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="=====시험 상태 체크=====">
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="=====시험 상태 체크=====" enabled="true">
             <stringProp name="HTTPSampler.domain">api-course.elice.io</stringProp>
             <stringProp name="HTTPSampler.path">/lecture/6658973/stats</stringProp>
             <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
@@ -343,7 +344,7 @@
             </elementProp>
           </HTTPSamplerProxy>
           <hashTree/>
-          <TestAction guiclass="TestActionGui" testclass="TestAction" testname="Think Time">
+          <TestAction guiclass="TestActionGui" testclass="TestAction" testname="Think Time" enabled="true">
             <intProp name="ActionProcessor.action">1</intProp>
             <intProp name="ActionProcessor.target">0</intProp>
             <stringProp name="ActionProcessor.duration">1000</stringProp>
@@ -355,7 +356,7 @@
             </UniformRandomTimer>
             <hashTree/>
           </hashTree>
-          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="=====시험 상태 체크=====">
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="=====시험 상태 체크=====" enabled="true">
             <stringProp name="HTTPSampler.domain">api-course.elice.io</stringProp>
             <stringProp name="HTTPSampler.path">/lecture/6658973/stats</stringProp>
             <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
@@ -460,7 +461,7 @@
             </elementProp>
           </HTTPSamplerProxy>
           <hashTree/>
-          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="=====시험 상태 체크=====">
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="=====시험 상태 체크=====" enabled="true">
             <stringProp name="HTTPSampler.domain">api-course.elice.io</stringProp>
             <stringProp name="HTTPSampler.path">/lecture/6658973/stats</stringProp>
             <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
@@ -520,7 +521,7 @@
           </hashTree>
         </hashTree>
       </hashTree>
-      <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="View Results Tree">
+      <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="View Results Tree" enabled="true">
         <boolProp name="ResultCollector.error_logging">false</boolProp>
         <objProp>
           <name>saveConfig</name>

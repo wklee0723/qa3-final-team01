@@ -1,13 +1,13 @@
 timeStamp,elapsed,label,responseCode,responseMessage,threadName,dataType,success,failureMessage,bytes,sentBytes,grpThreads,allThreads,URL,Latency,IdleTime,Connect
-1770180347872,644,1. 과목정보 조회 - SANDBOX (GET),200,OK,Thread Group 1-1,text,true,,1065,589,1,1,https://api-classroom.elice.io/classroom/a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc/course/768575,640,0,458
-1770180350559,130,=====시험 상태 체크=====,200,OK,Thread Group 1-1,text,true,,705,615,1,1,https://api-course.elice.io/lecture/6658973/stats?elice_course_id=768575,130,0,44
-1770180350691,134,2. 재응시 Retry / Reset (POST),200,OK,Thread Group 1-1,text,true,,384,666,1,1,https://api-rest.elice.io/org/qatrack/lecture/test/reset/by_self/,134,0,44
-1770180352853,106,=====시험 상태 체크=====,200,OK,Thread Group 1-1,text,true,,705,615,1,1,https://api-course.elice.io/lecture/6658973/stats?elice_course_id=768575,106,0,0
-1770180352960,100,3. 테스트 시작하기 enter,200,OK,Thread Group 1-1,text,true,,384,663,1,1,https://api-rest.elice.io/org/qatrack/user/lecture/test/enter/,100,0,0
-1770180355077,200,=====시험 상태 체크=====,200,OK,Thread Group 1-1,text,true,,624,615,1,1,https://api-course.elice.io/lecture/6658973/stats?elice_course_id=768575,200,0,0
-1770180355278,105,4. 테스트 시작하기 start,200,OK,Thread Group 1-1,text,true,,472,663,1,1,https://api-rest.elice.io/org/qatrack/user/lecture/test/start/,105,0,0
-1770180357394,134,=====시험 상태 체크=====,200,OK,Thread Group 1-1,text,true,,677,615,1,1,https://api-course.elice.io/lecture/6658973/stats?elice_course_id=768575,134,0,0
-1770180357529,201,5. 제출 Submit Test (POST),200,OK,Thread Group 1-1,text,true,,412,688,1,1,https://api-rest.elice.io/org/qatrack/material_quiz/response/add/,201,0,0
-1770180357731,135,6. 테스트 종료 stop,200,OK,Thread Group 1-1,text,true,,384,662,1,1,https://api-rest.elice.io/org/qatrack/user/lecture/test/stop/,135,0,0
-1770180357867,122,=====시험 상태 체크=====,200,OK,Thread Group 1-1,text,true,,705,615,1,1,https://api-course.elice.io/lecture/6658973/stats?elice_course_id=768575,122,0,0
-1770180347767,2011,Transaction Controller,200,"Number of samples in transaction : 15, number of failing samples : 0",Thread Group 1-1,,true,,6517,7006,1,1,null,2007,8210,546
+1770260023336,886,1. 과목정보 조회 - SANDBOX (GET),200,OK,Thread Group 1-1,text,true,,1067,589,1,1,https://api-classroom.elice.io/classroom/a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc/course/768575,881,0,670
+1770260026329,167,=====시험 상태 체크=====,200,OK,Thread Group 1-1,text,true,,705,615,1,1,https://api-course.elice.io/lecture/6658973/stats?elice_course_id=768575,167,0,51
+1770260026498,116,2. 재응시 Retry / Reset (POST),200,OK,Thread Group 1-1,text,true,,384,666,1,1,https://api-rest.elice.io/org/qatrack/lecture/test/reset/by_self/,116,0,44
+1770260028679,151,=====시험 상태 체크=====,200,OK,Thread Group 1-1,text,true,,705,615,1,1,https://api-course.elice.io/lecture/6658973/stats?elice_course_id=768575,151,0,0
+1770260028830,86,3. 테스트 시작하기 enter,200,OK,Thread Group 1-1,text,true,,384,663,1,1,https://api-rest.elice.io/org/qatrack/user/lecture/test/enter/,85,0,0
+1770260031000,127,=====시험 상태 체크=====,200,OK,Thread Group 1-1,text,true,,624,615,1,1,https://api-course.elice.io/lecture/6658973/stats?elice_course_id=768575,126,0,0
+1770260031127,98,4. 테스트 시작하기 start,200,OK,Thread Group 1-1,text,true,,472,663,1,1,https://api-rest.elice.io/org/qatrack/user/lecture/test/start/,98,0,0
+1770260033271,101,=====시험 상태 체크=====,200,OK,Thread Group 1-1,text,true,,677,615,1,1,https://api-course.elice.io/lecture/6658973/stats?elice_course_id=768575,101,0,0
+1770260033373,113,5. 제출 Submit Test (POST),200,OK,Thread Group 1-1,text,true,,412,688,1,1,https://api-rest.elice.io/org/qatrack/material_quiz/response/add/,113,0,0
+1770260033487,106,6. 테스트 종료 stop,200,OK,Thread Group 1-1,text,true,,384,662,1,1,https://api-rest.elice.io/org/qatrack/user/lecture/test/stop/,106,0,0
+1770260033594,104,=====시험 상태 체크=====,200,OK,Thread Group 1-1,text,true,,705,615,1,1,https://api-course.elice.io/lecture/6658973/stats?elice_course_id=768575,104,0,0
+1770260023237,2055,Transaction Controller,200,"Number of samples in transaction : 15, number of failing samples : 0",Thread Group 1-1,,true,,6519,7006,1,1,null,2048,8406,765
