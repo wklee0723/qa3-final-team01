@@ -15,6 +15,7 @@ IS_CI = os.getenv("CI") == "true"
 # ===== 사용자 결정 =====
 if IS_CI:
     AUTH_TOKEN = os.getenv("ELICE_AUTH_TOKEN")
+    USER = os.getenv("USER", "ci_user")
 else:
     # 로컬 개발자는 OS 계정명
     USER = getpass.getuser()

@@ -88,7 +88,7 @@
             </UniformRandomTimer>
             <hashTree/>
           </hashTree>
-          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="=====시험 상태 체크=====" enabled="true">
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="=====시험 상태 체크=====" enabled="false">
             <stringProp name="HTTPSampler.domain">api-course.elice.io</stringProp>
             <stringProp name="HTTPSampler.path">/lecture/6658973/stats</stringProp>
             <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
@@ -178,7 +178,7 @@
             </UniformRandomTimer>
             <hashTree/>
           </hashTree>
-          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="=====시험 상태 체크=====" enabled="true">
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="=====시험 상태 체크=====" enabled="false">
             <stringProp name="HTTPSampler.domain">api-course.elice.io</stringProp>
             <stringProp name="HTTPSampler.path">/lecture/6658973/stats</stringProp>
             <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
@@ -267,7 +267,7 @@
             </UniformRandomTimer>
             <hashTree/>
           </hashTree>
-          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="=====시험 상태 체크=====" enabled="true">
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="=====시험 상태 체크=====" enabled="false">
             <stringProp name="HTTPSampler.domain">api-course.elice.io</stringProp>
             <stringProp name="HTTPSampler.path">/lecture/6658973/stats</stringProp>
             <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
@@ -356,7 +356,7 @@
             </UniformRandomTimer>
             <hashTree/>
           </hashTree>
-          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="=====시험 상태 체크=====" enabled="true">
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="=====시험 상태 체크=====" enabled="false">
             <stringProp name="HTTPSampler.domain">api-course.elice.io</stringProp>
             <stringProp name="HTTPSampler.path">/lecture/6658973/stats</stringProp>
             <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
@@ -461,7 +461,7 @@
             </elementProp>
           </HTTPSamplerProxy>
           <hashTree/>
-          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="=====시험 상태 체크=====" enabled="true">
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="=====시험 상태 체크=====" enabled="false">
             <stringProp name="HTTPSampler.domain">api-course.elice.io</stringProp>
             <stringProp name="HTTPSampler.path">/lecture/6658973/stats</stringProp>
             <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
