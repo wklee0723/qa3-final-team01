@@ -2,7 +2,7 @@
 # 작성자: 김나라
 # 작성일: 2026/02/05
 # 대분류: 게시판 페이지
-# 목적: 게시판 접속 & 게시글 조회 API 테스트 (에러 수정 완료 버전)
+# 목적: 게시판 접속 & 게시글 조회 API 테스트 
 
 import sys
 import os
@@ -24,8 +24,8 @@ def board_api():
 @allure.feature("게시판 API 테스트 - 조회")
 class TestBoard:
 
-    # ======= [TC-BD-11] 코스 정보 조회 =======
-    @allure.id("TC-BD-11")
+    # ======= [TC-BD-15] 코스 정보 조회 =======
+    @allure.id("TC-BD-15")
     @allure.story("1. 게시판 접속 - 코스 정보 조회")
     def test_get_course_info_success(self, board_api):
         course_id = "768575"
@@ -38,8 +38,8 @@ class TestBoard:
             assert data.get("_result", {}).get("status") == "ok"
             assert str(data["course"].get("id")) == course_id
 
-    # ======= [TC-BD-12] 게시글 상세 조회 =======
-    @allure.id("TC-BD-12")
+    # ======= [TC-BD-16] 게시글 상세 조회 =======
+    @allure.id("TC-BD-16")
     @allure.story("2. 게시글 상세 조회")
     def test_get_board_article_detail_success(self, board_api):
         """단일 ID 67210 조회 테스트"""
@@ -53,8 +53,8 @@ class TestBoard:
             assert "board_article" in data
             assert str(data["board_article"].get("id")) == article_id
 
-    # ======= [TC-BD-13] 삭제된 게시글 조회 =======
-    @allure.id("TC-BD-13")
+    # ======= [TC-BD-17] 삭제된 게시글 조회 =======
+    @allure.id("TC-BD-17")
     @allure.story("3. 삭제된 게시글 접근 시 에러 메시지 검증")
     def test_get_deleted_article_error(self, board_api):
         deleted_id = "67207"
@@ -67,8 +67,8 @@ class TestBoard:
             assert data.get("_result", {}).get("status") == "fail"
             assert data.get("fail_code") == "resource_not_found"
 
-    # ======= [TC-BD-14] 존재하지 않는 게시글 조회 =======
-    @allure.id("TC-BD-14")
+    # ======= [TC-BD-18] 존재하지 않는 게시글 조회 =======
+    @allure.id("TC-BD-18")
     @allure.story("4. 아예 존재하지 않는 게시글 ID 조회 시 에러 검증")
     def test_get_non_existent_article_error(self, board_api):
         invalid_id = "67155456789"
