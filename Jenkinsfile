@@ -6,7 +6,7 @@ pipeline {
     }
 
     options {
-        timestamps()        
+        timestamps()
     }
 
     stages {
@@ -23,6 +23,23 @@ pipeline {
                     branch: 'dev',
                     credentialsId: 'git-push-token'
                 )
+            }
+        }
+
+        stage('Setup Python') {
+            steps {
+                sh '''
+                # Python3, venv, pip 설치 (Ubuntu/Debian 기준)
+                if ! command -v python3 >/dev/null 2>&1; then
+                    echo "Python3 not found. Installing..."
+                    apt-get update
+                    apt-get install -y python3 python3-venv python3-pip
+                else
+                    echo "Python3 already installed."
+                fi
+                python3 --version
+                pip3 --version
+                '''
             }
         }
 
