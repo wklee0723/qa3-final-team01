@@ -69,10 +69,23 @@ def test_get_all_schedules(student_api):
 
     data = response.json()
 
+    assert len(data) > 0, "일정 데이터가 없음"
+
+    # 응답데이터가 리스트 안에 딕셔너리가 있기 때문에, 임의로 0번째 데이터를 꺼내서 검증 
+    # 리스트의 첫 번째 딕셔너리 값 
+    first_schedule = data[0]
+
     # 필수필드 확인
-    assert "dt_start" in data, "시작날짜가 없음"
-    assert "dt_end" in data, "종료날짜가 없음"
-    assert "summary" in data, "과목이 없음"
+    assert "dt_start" in first_schedule, "첫 번째 일정에 시작 날짜가 없음"
+    assert "dt_end" in first_schedule, "첫 번째 일정에 종료날짜가 없음"
+    assert "summary" in first_schedule, "첫 번째 일정에 과목이름이 없음"
+
+    # 타입 검증
+    assert isinstance(first_schedule["dt_start"], str), "시작날짜가 'str' 형태가 아님"
+    assert isinstance(first_schedule["dt_end"], str), "종료날짜가 'str' 형태가 아님"
+    assert isinstance(first_schedule["summary"], str), "과목이름이 'str' 형태가 아님"
+
+
 
 
 
