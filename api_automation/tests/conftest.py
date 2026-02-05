@@ -15,24 +15,10 @@ def api_client():
 
 
 
-
 #===== 채은영 ======
 
 # tests/conftest.py
 from apis.dashboard_api import DashboardApi
-
-
-@pytest.fixture(scope="session")
-def api_client():
-    """
-    테스트 전체에서 재사용되는 API 클라이언트
-    
-    개념:
-    - fixture: pytest에서 테스트에 필요한 것들을 미리 준비해주는 기능
-    - scope="session": 모든 테스트가 끝날 때까지 한 번만 만들어서 재사용
-    """
-    return ApiClient()
-
 
 @pytest.fixture(scope="session")
 def dashboard_api(api_client):

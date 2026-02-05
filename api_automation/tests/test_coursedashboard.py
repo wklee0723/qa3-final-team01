@@ -1,5 +1,3 @@
-# tests/test_coursedashboard.py
-
 import pytest
 from utils.config import CLASSROOM_ID, STUDENT_ID
 

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 image: python:3.11-slim
 
 stages:
@@ -45,3 +46,37 @@ pages:
 
 
     
+=======
+stages:
+  - test
+  - report
+
+pytest-test:
+  stage: test
+  image: python:3.10
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev"'
+    - if: '$CI_COMMIT_BRANCH == "master"'
+  script:
+    - pip install pytest allure-pytest
+    - pytest --alluredir=allure-results
+  artifacts:
+    when: always
+    paths:
+      - allure-results
+
+allure-report:
+  stage: report
+  image: frankescobar/allure-docker-service
+  needs:
+    - pytest-test
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev"'
+    - if: '$CI_COMMIT_BRANCH == "master"'
+  script:
+    - allure generate allure-results -o allure-report --clean
+  artifacts:
+    when: always
+    paths:
+      - allure-report
+>>>>>>> dev
