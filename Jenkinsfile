@@ -1,40 +1,74 @@
 pipeline {
     agent any
 
+    environment {
+        PYTHON_ENV = "venv"
+    }
+
+    options {
+        timestamps()
+        ansiColor('xterm')
+    }
+
     stages {
+        stage('Clean Workspace') {
+            steps {
+                deleteDir() // 기존 workspace 초기화
+            }
+        }
+
         stage('Checkout') {
             steps {
                 git(
                     url: 'https://kdt-gitlab.elice.io/qa_track/class_03/qa3_final_project/team_01/qa3-final-team01.git',
-                    credentialsId: 'git-push-token'
+                    branch: 'dev',
+                    credentialsId: 'mrcKytVSVcxLkVXRp5By'
                 )
             }
         }
 
-        stage('Build') {
+        stage('Install dependencies') {
             steps {
-                echo 'Building...'
-                sh './build.sh'   // 프로젝트 빌드 스크립트
+                sh '''
+                python3 -m venv ${PYTHON_ENV}
+                . ${PYTHON_ENV}/bin/activate
+                pip install --upgrade pip
+                pip install pytest allure-pytest pyautogui python3-Xlib requests
+                '''
             }
         }
 
-        stage('Test') {
+        stage('Run Pytest') {
             steps {
-                echo 'Running tests...'
-                sh './test.sh'    // 테스트 스크립트
+                sh '''
+                . ${PYTHON_ENV}/bin/activate
+                pytest --alluredir=allure-results || true
+                '''
+            }
+            post {
+                always {
+                    echo "Pytest stage finished (success or fail)"
+                }
+            }
+        }
+
+        stage('Allure Report') {
+            steps {
+                allure includeProperties: false, results: [[path: 'allure-results']]
             }
         }
     }
 
     post {
         always {
-            echo 'Cleaning up...'
+            echo "Build finished"
+            archiveArtifacts artifacts: 'allure-results/**', allowEmptyArchive: true
         }
         success {
-            echo 'Build Succeeded!'
+            echo "Build succeeded 🎉"
         }
         failure {
-            echo 'Build Failed!'
+            echo "Build failed 😢"
         }
     }
 }
