@@ -16,7 +16,7 @@ IS_CI = os.getenv("CI") == "true"
 if IS_CI:
     # ✅ GitLab CI에서는 무조건 wklee
     USER = "wklee"
-    AUTH_TOKEN = os.getenv("ELICE_AUTH_TOKEN_WKLEE")
+    AUTH_TOKEN = os.getenv("ELICE_AUTH_TOKEN")
 else:
     # 로컬 개발자는 OS 계정명
     USER = getpass.getuser()
