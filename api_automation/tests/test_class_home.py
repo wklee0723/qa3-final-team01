@@ -36,19 +36,19 @@ def test_get_name_and_learning_progress(student_api):
     data = response.json()
 
     # 필수필드 확인
-    assert "account" in data
-    assert "learning_progress" in data
-    assert "fullname" in data["account"]
+    assert "account" in data, "응답 데이터에 'account'없음"
+    assert "learning_progress" in data, "응답 데이터에 'learning_progress'없음"
+    assert "fullname" in data["account"], "응답 데이터에 'fullname'없음"
     
     # 타입 검증
-    assert isinstance(data["account"], dict)
-    assert isinstance(data["account"]["fullname"], str)
-    assert isinstance(data["learning_progress"], (str, int, float))
+    assert isinstance(data["account"], dict), "'account'가 'dict' 형태가 아님"
+    assert isinstance(data["account"]["fullname"], str), "'fullname'가 'str' 형태가 아님"
+    assert isinstance(data["learning_progress"], (str, int, float)), "'learning_progress' 데이터타입이 잘못됨"
 
     # 값 검증
-    assert data["account"]["fullname"].strip() != ""
+    assert data["account"]["fullname"].strip() != "", "fullname이 빈값임"
     progress = float(data["learning_progress"])
-    assert 0 <= progress <= 100
+    assert 0 <= progress <= 100, "'learning_progress' 올바르지 않은 범위"
 
 
 # ======= 클래스 홈에서 전체 일정을 불러오기 =========
@@ -65,11 +65,16 @@ def test_get_all_schedules(student_api):
         count = 40
     )
 
-    print(f"DEBUG RESPONSE: {response.text}")
     assert response.status_code == 200
 
-
     data = response.json()
+
+    # 필수필드 확인
+    assert "dt_start" in data, "시작날짜가 없음"
+    assert "dt_end" in data, "종료날짜가 없음"
+    assert "summary" in data, "과목이 없음"
+
+
 
 
 
