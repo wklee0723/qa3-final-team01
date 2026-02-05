@@ -1,6 +1,6 @@
 # apis/course_api.py
 from utils.api_client import ApiClient
-from utils.config import BASE_CLASSROOM_URL, BASE_REST_URL, ORG_NAME
+from utils.config import BASE_CLASSROOM_URL, BASE_REST_URL, ORG_NAME, BASE_COURSE_URL
 
 class CourseApi:
     def __init__(self, api_client: ApiClient):
@@ -25,6 +25,14 @@ class CourseApi:
         params = {"course_id": course_id}
         return self.client.session.get(url, params=params)
     
+    def get_elice_course_by_id(self, course_id):
+        """
+        elice course 조회
+        """
+        url = f"{BASE_COURSE_URL}/course/{course_id}"
+        params = {"elice_course_id": course_id}
+        return self.client.session.get(url, params=params)
+    
     def post_test_reset(self, lecture_id: int):
         """
         특정 lecture를 self reset (POST)
@@ -33,6 +41,5 @@ class CourseApi:
         """
         url = f"{BASE_REST_URL}/org/{ORG_NAME}/lecture/test/reset/by_self/"
         data = {"lecture_id": lecture_id}  # form-data
-        print("DATA:::::", data)
         response = self.client.session.post(url, data=data)
         return response

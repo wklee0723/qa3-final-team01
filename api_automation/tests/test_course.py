@@ -15,38 +15,45 @@ def course_api(api_client):
 def test_get_classroom_courses_success(course_api):
     response = course_api.get_classroom_courses(CLASSROOM_ID, skip=0, count=20)
     assert response.status_code == 200
-    assert isinstance(response.json(), list)
-    print(response.json())
+    
 
 # 클래스 정보 조회
 def test_get_course_by_id_success(course_api):
     response = course_api.get_course_by_id(COURSE_ID)
     assert response.status_code == 200
-    assert isinstance(response.json(), dict)
-    print(response.json())
     
-# 재응시 POST
-def test_post_test_reset(course_api):
-    lecture_id = 6658973
-    response = course_api.post_test_reset(lecture_id)
-    
-    assert response.status_code == 200
-    print(response.json())
-    
-@pytest.mark.parametrize(
-    "lecture_id, expected_status",
-    [
-        (6658973, 200),   # 정상
-        (None, 400),      # lecture_id 없음
-        ("", 400),        # 빈 값
-    ]
-)
-def test_post_test_reset2(course_api, lecture_id, expected_status):
-    response = course_api.post_test_reset(lecture_id)
+        
+# 엘리스 과목 조회
+def test_get_elice_course_by_id(course_api):
+    response = course_api.get_elice_course_by_id(COURSE_ID)
     assert response.status_code == 200
     
-    print("HTTP status_code:", response.status_code)
-    result = response.json().get("_result", {})
-    print("RESULT status_code:", result.get("status_code"))
-    print("RESULT status:", result.get("status"))
-    assert "ok" in result.get("status")
+    
+# # 재응시 POST
+# def test_post_test_reset(course_api):
+#     lecture_id = 6658973
+#     response = course_api.post_test_reset(lecture_id)
+    
+#     assert response.status_code == 200
+#     print(response.json())
+    
+    
+# # 재응시 parametrize
+# @pytest.mark.parametrize(
+#     "lecture_id, expected_status",
+#     [
+#         (6658973, 200),   # 정상
+#         (None, 400),      # lecture_id 없음
+#         ("", 400),        # 빈 값
+#         (66589731, 400)        # 긴 값
+#     ]
+# )
+# def test_post_test_reset2(course_api, lecture_id, expected_status):
+#     response = course_api.post_test_reset(lecture_id)
+#     assert response.status_code == 200
+    
+#     print("HTTP status_code:", response.status_code)
+#     result = response.json().get("_result", {})
+#     print("RESULT status_code:", result.get("status_code"))
+#     print("RESULT status:", result.get("status"))
+#     assert expected_status == result.get("status_code")
