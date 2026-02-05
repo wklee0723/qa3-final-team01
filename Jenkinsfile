@@ -1,17 +1,8 @@
 pipeline {
-    agent {
-        docker {
-            image 'python:3.12-slim'
-            args '-u root'
-    }
-    }
+    agent any
 
     environment {
         PYTHON_ENV = "venv"
-    }
-
-    options {
-        timestamps()
     }
 
     stages {
@@ -31,7 +22,7 @@ pipeline {
             }
         }
 
-        stage('Install dependencies') {
+        stage('Setup Python Environment') {
             steps {
                 sh '''
                 python3 -m venv ${PYTHON_ENV}
@@ -49,11 +40,6 @@ pipeline {
                 pytest --alluredir=allure-results || true
                 '''
             }
-            post {
-                always {
-                    echo "Pytest stage finished (success or fail)"
-                }
-            }
         }
 
         stage('Allure Report') {
@@ -65,7 +51,6 @@ pipeline {
 
     post {
         always {
-            echo "Build finished"
             archiveArtifacts artifacts: 'allure-results/**', allowEmptyArchive: true
         }
         success {
