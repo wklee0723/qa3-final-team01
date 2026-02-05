@@ -35,7 +35,7 @@ pipeline {
                 apt-get update && apt-get install -y xvfb libx11-6 libxcomposite1 libasound2 && \
                 pip install --upgrade pip && \
                 pip install pytest allure-pytest pyautogui python3-Xlib requests && \
-                xvfb-run --server-args='-screen 0 1024x768x24' pytest --alluredir=allure-results || true
+                xvfb-run --server-args='-screen 0 1024x768x24' pytest . --alluredir=allure-results || true
                 "
                 '''
             }
