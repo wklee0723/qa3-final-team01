@@ -17,10 +17,11 @@ pipeline {
                 // 소스코드 다운로드
                 git(
                     url: 'https://kdt-gitlab.elice.io/qa_track/class_03/qa3_final_project/team_01/qa3-final-team01.git',
-                    branch: 'dev',
+                    branch: env.gitlabTargetBranch ?: env.gitlabBranch ?: 'master',
                     credentialsId: 'git-push-token'
                 )
-                sh "echo '--- [호스트측 소스 확인] ---' && ls -F"
+                sh "echo '--- [현재 체크아웃된 브랜치: ${env.gitlabBranch}] ---'"
+                sh "ls -F"
             }
         }
 

@@ -1,4 +1,15 @@
-# apis/course_api.py
+'''
+파일명 : exam_api.py
+작성자 : 이원기 
+대분류 : 
+내용 : 부하테스트 관련 API
+상수 : 
+    CLASSROOM_ID = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
+    COURSE_ID = 768575
+    lecture_id = 6658973
+    material_quiz_id = 54716206
+'''
+
 from utils.api_client import ApiClient
 from utils.config import BASE_CLASSROOM_URL, BASE_REST_URL, ORG_NAME, BASE_COURSE_URL, COMMON_HEADERS
 
