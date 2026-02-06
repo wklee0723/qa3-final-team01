@@ -32,30 +32,27 @@ pipeline {
         // 2. 이 단계에서 Docker 컨테이너를 '직접' 실행하여 그 안에서 테스트를 수행합니다.
         stage('Run Test in Docker') {
             steps {
-                withCredentials([file(credentialsId: 'auth-root-json', variable: 'AUTH_JSON')]) {
-                    sh '''
-                    # 1. 현재 워크스페이스의 상대 경로를 추출합니다.
-                    # 컨테이너 안에서는 /var/jenkins_home/workspace/team01_build 이지만
-                    # 실제 데이터는 jenkins_home 볼륨의 /workspace/team01_build 에 있습니다.
-                    
-                    RELATIVE_PATH=$(pwd | sed 's|/var/jenkins_home/||')
+                sh '''
+                RELATIVE_PATH=$(pwd | sed 's|/var/jenkins_home/||')
 
-                    docker run --rm \
-                    -u root \
-                    -v jenkins_home:/var/jenkins_home \
-                    -w /var/jenkins_home/${RELATIVE_PATH} \
-                    python:3.12-slim bash -c "
-                    echo '--- [컨테이너 내부 소스 재확인] ---' && ls -F && \
-                    
-                    apt-get update && apt-get install -y xvfb libx11-6 libxcomposite1 libasound2 && \
-                    pip install --upgrade pip && \
-                    pip install pytest allure-pytest pyautogui python3-Xlib requests && \
-                    
-                    xvfb-run --server-args='-screen 0 1024x768x24' \
-                    pytest api_automation/tests --alluredir=allure-results || true
-                    "
-                    '''
-                }
+                # PYTHONDONTWRITEBYTECODE=1 설정을 통해 root 소유의 __pycache__ 생성을 막습니다.
+                docker run --rm \
+                -u root \
+                -e PYTHONDONTWRITEBYTECODE=1 \
+                -v jenkins_home:/var/jenkins_home \
+                -w /var/jenkins_home/${RELATIVE_PATH} \
+                python:3.12-slim bash -c "
+                apt-get update && apt-get install -y xvfb libx11-6 libxcomposite1 libasound2 && \
+                pip install --upgrade pip && \
+                pip install pytest allure-pytest pyautogui python3-Xlib requests && \
+                
+                # 테스트 실행 전 secrets 파일이 있는지 체크 (이전 단계에서 생성했어야 함)
+                ls -F secrets/auth_root.json || echo '⚠️ 경고: auth_root.json 파일이 없습니다!'
+
+                xvfb-run --server-args='-screen 0 1024x768x24' \
+                pytest api_automation/tests --alluredir=allure-results || true
+                "
+                '''
             }
         }
 
