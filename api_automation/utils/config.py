@@ -80,3 +80,12 @@ COMMON_HEADERS = {
 # ===== 학습 대시보드 (채은영) =====
 CLASSROOM_ID = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
 STUDENT_ID = "8867256"
+
+
+# ===== 클래스 홈 (박예진) =====
+class ClassHomeConstant :
+    student_id = 8867150
+    classroom_id = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
+    dt_start_ge = "2026-01-17T15:00:00.000Z",
+    dt_start_le = "2026-03-14T14:59:59.999Z",
+

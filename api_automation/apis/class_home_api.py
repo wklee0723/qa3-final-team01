@@ -32,7 +32,6 @@ class ClassHomeAPI:
         }
 
         headers = {
-        "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOjg4NjcxNTAsIm5vbmNlIjoiamZzVFh3N296VlpKS1hhbSIsImlhdCI6MTc2NTM2OTM3MCwiaXNzIjoiZWxpY2UtYWNjb3VudC1hcGkifQ.Er_3rfX5SFHkd9zwDBOMcRTt2qNYpBADAse0jrGAgRw", 
         "x-elice-org-name-short" : "qatrack"
     }
         return self.client.session.get(url, params=params, headers=headers)
