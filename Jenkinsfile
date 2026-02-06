@@ -2,7 +2,7 @@ pipeline {
     // 1. Docker 에이전트 대신 any를 사용합니다 (호스트의 Docker CLI 활용)
     agent {
         node {
-            label 'master'
+            label 'built-in'
             // [중요] 기존의 꼬인 워크스페이스를 버리고 '완전히 새로운 경로'를 강제 지정합니다.
             customWorkspace "/var/jenkins_home/workspace/team01_build_new"
         }
