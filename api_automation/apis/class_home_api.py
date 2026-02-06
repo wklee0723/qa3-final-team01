@@ -1,18 +1,6 @@
-# """
-# 파일명: chat_main_page.py
-# 작성자: 박예진
-# 작성일: 모름 (최종 수정일 : 12/21)
-# 목적: 헬피챗 채팅 페이지의 UI 요소와 동작을 캡슐화한 Page Object
-
-# 설명:
-# - ChatMainPage : 텍스트 입력, 보내기, 답변여부/접근, 답변 복사, 답변 다시생성
-# - ChatReplyScroll : 긴 답변 스크롤, '맨 아래로 스크롤' 버튼
-# - AIMakeImage : 이미지 생성, 이미지 '확대'버튼, 이미지 '다운로드' 버튼
-
-# """
-
 from utils.api_client import ApiClient
-from utils.config import BASE_DASHBOARD_URL
+from utils.config import BASE_DASHBOARD_URL, BASE_CLASSROOM_URL
+
 
 
 class ClassHomeAPI:
@@ -29,6 +17,24 @@ class ClassHomeAPI:
             "classroom_id": classroom_id
         }
         return self.client.session.get(url, params=params)
+    
+    # {{classroom_url}}/schedule?classroom_id=a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&dt_start_ge=2026-01-17T15%3A00%3A00.000Z&dt_start_le=2026-03-14T14%3A59%3A59.999Z&count=40
+    # 전체 일정을 가져오는 API
+    def get_all_schedules(self, classroom_id, dt_start_ge, dt_start_le, count):
+    
+        url = f"{BASE_CLASSROOM_URL}/schedule"
+        params = {
+            "classroom_id": classroom_id,
+            "dt_start_ge" : dt_start_ge,
+            "dt_start_le" : dt_start_le,
+            "count" :  count
+
+        }
+
+        headers = {
+        "x-elice-org-name-short" : "qatrack"
+    }
+        return self.client.session.get(url, params=params, headers=headers)
     
 
     

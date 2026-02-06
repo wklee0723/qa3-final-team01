@@ -14,9 +14,8 @@ IS_CI = os.getenv("CI") == "true"
 
 # ===== 사용자 결정 =====
 if IS_CI:
-    # ✅ GitLab CI에서는 무조건 wklee
-    USER = "wklee"
-    AUTH_TOKEN = os.getenv("ELICE_AUTH_TOKEN_WKLEE")
+    AUTH_TOKEN = os.getenv("ELICE_AUTH_TOKEN")
+    USER = os.getenv("USER", "ci_user")
 else:
     # 로컬 개발자는 OS 계정명
     USER = getpass.getuser()
@@ -83,6 +82,7 @@ CLASSROOM_ID = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
 STUDENT_ID = "8867256"
 
 
+<<<<<<< HEAD
 # 김나라 2026.02.05
 # ... (기존 팀원들의 코드: PROJECT_ROOT, IS_CI, USER, AUTH_TOKEN 결정 로직 유지) ...
 
@@ -99,3 +99,12 @@ if IS_CI and not os.getenv("ELICE_AUTH_TOKEN_WKLEE"):
 # 누가 실행했는지 Allure 리포트나 로그에서 확인하기 위함
 if IS_CI:
     USER = os.getenv("GITLAB_USER_LOGIN", USER)
+=======
+# ===== 클래스 홈 (박예진) =====
+class ClassHomeConstant :
+    student_id = 8867150
+    classroom_id = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
+    dt_start_ge = "2026-01-17T15:00:00.000Z",
+    dt_start_le = "2026-03-14T14:59:59.999Z",
+
+>>>>>>> dev

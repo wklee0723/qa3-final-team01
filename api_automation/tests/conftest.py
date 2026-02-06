@@ -27,21 +27,28 @@ def dashboard_api(api_client):
     
     개념:
     - dashboard_api를 만들 때 위의 api_client를 자동으로 받아옴
-    - 이렇게 하면 모든 테스트에서 dashboard_api를 간편하게 사용 가능
+    -dashboard_api를 간편하게 사용 가능
     """
     return DashboardApi(api_client)
 
 
-@pytest.fixture
+
+
+
+#===== 김나라 2026.02.05 ======
+# 파일 최상단 import문에 아래 내용이 없다면 추가해 주세요.
+from api_automation.apis.board_api import BoardApi
+from api_automation.apis.board_actions_api import BoardActionsApi
+
+
+# 동적 headers(COMMON_HEADERS)를 사용하게 연결만 해줍니다.
+@pytest.fixture(scope="session")
 def headers():
     """
-    API 요청에 필요한 HTTP 헤더
-    
-    개념:
-    - headers: HTTP 요청 시 함께 보내는 메타정보
-    - Authorization: 인증 토큰 (Bearer 방식)
-    - scope가 없으면 매 테스트마다 새로 생성됨
+    기존 하드코딩 토큰 대신 config.py의 동적 토큰을 참조하여 
+    CI/CD 환경에서도 끊기지 않게 합니다.
     """
+<<<<<<< HEAD
     return {
         'Accept': '*/*',
         'Accept-Encoding': 'gzip, deflate, br, zstd',
@@ -78,6 +85,8 @@ def headers():
     기존 하드코딩 토큰 대신 config.py의 동적 토큰을 참조하여 
     CI/CD 환경에서도 끊기지 않게 합니다.
     """
+=======
+>>>>>>> dev
     return COMMON_HEADERS
 
 # [사용자 추가 영역] 게시판 테스트용 Fixture

@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8"/>
+    <title id="head-title">report.html</title>
+      <style type="text/css">body {
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  /* do not increase min-width as some may use split screens */
+  min-width: 800px;
+  color: #999;
+}
+
+h1 {
+  font-size: 24px;
+  color: black;
+}
+
+h2 {
+  font-size: 16px;
+  color: black;
+}
+
+p {
+  color: black;
+}
+
+a {
+  color: #999;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+/******************************
+ * SUMMARY INFORMATION
+ ******************************/
+#environment td {
+  padding: 5px;
+  border: 1px solid #e6e6e6;
+  vertical-align: top;
+}
+#environment tr:nth-child(odd) {
+  background-color: #f6f6f6;
+}
+#environment ul {
+  margin: 0;
+  padding: 0 20px;
+}
+
+/******************************
+ * TEST RESULT COLORS
+ ******************************/
+span.passed,
+.passed .col-result {
+  color: green;
+}
+
+span.skipped,
+span.xfailed,
+span.rerun,
+.skipped .col-result,
+.xfailed .col-result,
+.rerun .col-result {
+  color: orange;
+}
+
+span.error,
+span.failed,
+span.xpassed,
+.error .col-result,
+.failed .col-result,
+.xpassed .col-result {
+  color: red;
+}
+
+.col-links__extra {
+  margin-right: 3px;
+}
+
+/******************************
+ * RESULTS TABLE
+ *
+ * 1. Table Layout
+ * 2. Extra
+ * 3. Sorting items
+ *
+ ******************************/
+/*------------------
+ * 1. Table Layout
+ *------------------*/
+#results-table {
+  border: 1px solid #e6e6e6;
+  color: #999;
+  font-size: 12px;
+  width: 100%;
+}
+#results-table th,
+#results-table td {
+  padding: 5px;
+  border: 1px solid #e6e6e6;
+  text-align: left;
+}
+#results-table th {
+  font-weight: bold;
+}
+
+/*------------------
+ * 2. Extra
+ *------------------*/
+.logwrapper {
+  max-height: 230px;
+  overflow-y: scroll;
+  background-color: #e6e6e6;
+}
+.logwrapper.expanded {
+  max-height: none;
+}
+.logwrapper.expanded .logexpander:after {
+  content: "collapse [-]";
+}
+.logwrapper .logexpander {
+  z-index: 1;
+  position: sticky;
+  top: 10px;
+  width: max-content;
+  border: 1px solid;
+  border-radius: 3px;
+  padding: 5px 7px;
+  margin: 10px 0 10px calc(100% - 80px);
+  cursor: pointer;
+  background-color: #e6e6e6;
+}
+.logwrapper .logexpander:after {
+  content: "expand [+]";
+}
+.logwrapper .logexpander:hover {
+  color: #000;
+  border-color: #000;
+}
+.logwrapper .log {
+  min-height: 40px;
+  position: relative;
+  top: -50px;
+  height: calc(100% + 50px);
+  border: 1px solid #e6e6e6;
+  color: black;
+  display: block;
+  font-family: "Courier New", Courier, monospace;
+  padding: 5px;
+  padding-right: 80px;
+  white-space: pre-wrap;
+}
+
+div.media {
+  border: 1px solid #e6e6e6;
+  float: right;
+  height: 240px;
+  margin: 0 5px;
+  overflow: hidden;
+  width: 320px;
+}
+
+.media-container {
+  display: grid;
+  grid-template-columns: 25px auto 25px;
+  align-items: center;
+  flex: 1 1;
+  overflow: hidden;
+  height: 200px;
+}
+
+.media-container--fullscreen {
+  grid-template-columns: 0px auto 0px;
+}
+
+.media-container__nav--right,
+.media-container__nav--left {
+  text-align: center;
+  cursor: pointer;
+}
+
+.media-container__viewport {
+  cursor: pointer;
+  text-align: center;
+  height: inherit;
+}
+.media-container__viewport img,
+.media-container__viewport video {
+  object-fit: cover;
+  width: 100%;
+  max-height: 100%;
+}
+
+.media__name,
+.media__counter {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-around;
+  flex: 0 0 25px;
+  align-items: center;
+}
+
+.collapsible td:not(.col-links) {
+  cursor: pointer;
+}
+.collapsible td:not(.col-links):hover::after {
+  color: #bbb;
+  font-style: italic;
+  cursor: pointer;
+}
+
+.col-result {
+  width: 130px;
+}
+.col-result:hover::after {
+  content: " (hide details)";
+}
+
+.col-result.collapsed:hover::after {
+  content: " (show details)";
+}
+
+#environment-header h2:hover::after {
+  content: " (hide details)";
+  color: #bbb;
+  font-style: italic;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+#environment-header.collapsed h2:hover::after {
+  content: " (show details)";
+  color: #bbb;
+  font-style: italic;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+/*------------------
+ * 3. Sorting items
+ *------------------*/
+.sortable {
+  cursor: pointer;
+}
+.sortable.desc:after {
+  content: " ";
+  position: relative;
+  left: 5px;
+  bottom: -12.5px;
+  border: 10px solid #4caf50;
+  border-bottom: 0;
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+.sortable.asc:after {
+  content: " ";
+  position: relative;
+  left: 5px;
+  bottom: 12.5px;
+  border: 10px solid #4caf50;
+  border-top: 0;
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+
+.hidden, .summary__reload__button.hidden {
+  display: none;
+}
+
+.summary__data {
+  flex: 0 0 550px;
+}
+.summary__reload {
+  flex: 1 1;
+  display: flex;
+  justify-content: center;
+}
+.summary__reload__button {
+  flex: 0 0 300px;
+  display: flex;
+  color: white;
+  font-weight: bold;
+  background-color: #4caf50;
+  text-align: center;
+  justify-content: center;
+  align-items: center;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.summary__reload__button:hover {
+  background-color: #46a049;
+}
+.summary__spacer {
+  flex: 0 0 550px;
+}
+
+.controls {
+  display: flex;
+  justify-content: space-between;
+}
+
+.filters,
+.collapse {
+  display: flex;
+  align-items: center;
+}
+.filters button,
+.collapse button {
+  color: #999;
+  border: none;
+  background: none;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.filters button:hover,
+.collapse button:hover {
+  color: #ccc;
+}
+
+.filter__label {
+  margin-right: 10px;
+}
+
+      </style>
+    
+  </head>
+  <body>
+    <h1 id="title">report.html</h1>
+    <p>Report generated on 05-Feb-2026 at 15:35:56 by <a href="https://pypi.python.org/pypi/pytest-html">pytest-html</a>
+        v4.1.1</p>
+    <div id="environment-header">
+      <h2>Environment</h2>
+    </div>
+    <table id="environment"></table>
+    <!-- TEMPLATES -->
+      <template id="template_environment_row">
+      <tr>
+        <td></td>
+        <td></td>
+      </tr>
+    </template>
+    <template id="template_results-table__body--empty">
+      <tbody class="results-table-row">
+        <tr id="not-found-message">
+          <td colspan="4">No results found. Check the filters.</th>
+        </tr>
+    </template>
+    <template id="template_results-table__tbody">
+      <tbody class="results-table-row">
+        <tr class="collapsible">
+        </tr>
+        <tr class="extras-row">
+          <td class="extra" colspan="4">
+            <div class="extraHTML"></div>
+            <div class="media">
+              <div class="media-container">
+                  <div class="media-container__nav--left"><</div>
+                  <div class="media-container__viewport">
+                    <img src="" />
+                    <video controls>
+                      <source src="" type="video/mp4">
+                    </video>
+                  </div>
+                  <div class="media-container__nav--right">></div>
+                </div>
+                <div class="media__name"></div>
+                <div class="media__counter"></div>
+            </div>
+            <div class="logwrapper">
+              <div class="logexpander"></div>
+              <div class="log"></div>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </template>
+    <!-- END TEMPLATES -->
+    <div class="summary">
+      <div class="summary__data">
+        <h2>Summary</h2>
+        <div class="additional-summary prefix">
+        </div>
+        <p class="run-count">4 tests took 00:00:02.</p>
+        <p class="filter">(Un)check the boxes to filter the results.</p>
+        <div class="summary__reload">
+          <div class="summary__reload__button hidden" onclick="location.reload()">
+            <div>There are still tests running. <br />Reload this page to get the latest results!</div>
+          </div>
+        </div>
+        <div class="summary__spacer"></div>
+        <div class="controls">
+          <div class="filters">
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="failed" disabled/>
+            <span class="failed">0 Failed,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="passed" />
+            <span class="passed">4 Passed,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="skipped" disabled/>
+            <span class="skipped">0 Skipped,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="xfailed" disabled/>
+            <span class="xfailed">0 Expected failures,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="xpassed" disabled/>
+            <span class="xpassed">0 Unexpected passes,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="error" disabled/>
+            <span class="error">0 Errors,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="rerun" disabled/>
+            <span class="rerun">0 Reruns</span>
+          </div>
+          <div class="collapse">
+            <button id="show_all_details">Show all details</button>&nbsp;/&nbsp;<button id="hide_all_details">Hide all details</button>
+          </div>
+        </div>
+      </div>
+      <div class="additional-summary summary">
+      </div>
+      <div class="additional-summary postfix">
+      </div>
+    </div>
+    <table id="results-table">
+      <thead id="results-table-head">
+        <tr>
+          <th class="sortable" data-column-type="result">Result</th>
+          <th class="sortable" data-column-type="testId">Test</th>
+          <th class="sortable" data-column-type="duration">Duration</th>
+          <th>Links</th>
+        </tr>
+      </thead>
+    </table>
+  </body>
+  <footer>
+    <div id="data-container" data-jsonblob="{&#34;environment&#34;: {&#34;Python&#34;: &#34;3.13.9&#34;, &#34;Platform&#34;: &#34;Windows-11-10.0.26200-SP0&#34;, &#34;Packages&#34;: {&#34;pytest&#34;: &#34;9.0.1&#34;, &#34;pluggy&#34;: &#34;1.6.0&#34;}, &#34;Plugins&#34;: {&#34;allure-pytest&#34;: &#34;2.15.3&#34;, &#34;anyio&#34;: &#34;4.11.0&#34;, &#34;html&#34;: &#34;4.1.1&#34;, &#34;metadata&#34;: &#34;3.1.1&#34;}}, &#34;tests&#34;: {&#34;api_automation/tests/test_schedule.py::test_get_schedules&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_automation/tests/test_schedule.py::test_get_schedules&#34;, &#34;duration&#34;: &#34;00:00:01&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_automation/tests/test_schedule.py::test_get_schedules&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:01&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stdout call -----------------------------\n\n\uc751\ub2f5 \ucf54\ub4dc : 200\n\n \uc751\ub2f5\uacb0\uacfc: [{&amp;#x27;id&amp;#x27;: &amp;#x27;294b39da-c4ab-49bb-aea9-f8eb06ba3c23&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;662c60c5-2749-4ba2-95e9-6dd12ed01ceb&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;\ud83d\udcf1QR \uccb4\ud06c\uc778&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: None, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2025-10-20T00:50:00.000Z&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2025-10-20T01:10:00.000Z&amp;#x27;, &amp;#x27;rrule&amp;#x27;: {&amp;#x27;freq&amp;#x27;: &amp;#x27;weekly&amp;#x27;, &amp;#x27;until&amp;#x27;: &amp;#x27;2026-02-24T00:50:00Z&amp;#x27;, &amp;#x27;count&amp;#x27;: None, &amp;#x27;interval&amp;#x27;: 1, &amp;#x27;bymonth&amp;#x27;: None, &amp;#x27;byday&amp;#x27;: [&amp;#x27;MO&amp;#x27;, &amp;#x27;TU&amp;#x27;, &amp;#x27;WE&amp;#x27;, &amp;#x27;TH&amp;#x27;, &amp;#x27;FR&amp;#x27;], &amp;#x27;bymonthday&amp;#x27;: None, &amp;#x27;exdate&amp;#x27;: [&amp;#x27;2025-12-25T00:50:00Z&amp;#x27;, &amp;#x27;2026-01-01T00:50:00Z&amp;#x27;, &amp;#x27;2026-02-16T00:50:00Z&amp;#x27;, &amp;#x27;2026-02-17T00:50:00Z&amp;#x27;, &amp;#x27;2026-02-18T00:50:00Z&amp;#x27;]}, &amp;#x27;tags&amp;#x27;: {&amp;#x27;course_id&amp;#x27;: 759075, &amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;4d39e94d-a85d-4419-a009-83ba2cac2694&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;0649c0c2-c295-4d78-9252-c090409efb52&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;\ud83e\uddea [CH1] \uc18c\ud504\ud2b8\uc6e8\uc5b4 \ud14c\uc2a4\ud2b8 \uae30\ucd08 \ud83d\udcd6&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: &amp;#x27;01 \ud14c\uc2a4\ud305 \uac1c\ub150&amp;#x27;, &amp;#x27;description&amp;#x27;: None, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2025-10-20T01:00:00.000Z&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2025-10-20T02:00:00.000Z&amp;#x27;, &amp;#x27;rrule&amp;#x27;: {&amp;#x27;freq&amp;#x27;: &amp;#x27;weekly&amp;#x27;, &amp;#x27;until&amp;#x27;: &amp;#x27;2025-10-19T23:59:59.999999+09:00&amp;#x27;, &amp;#x27;count&amp;#x27;: None, &amp;#x27;interval&amp;#x27;: 1, &amp;#x27;bymonth&amp;#x27;: None, &amp;#x27;byday&amp;#x27;: [&amp;#x27;MO&amp;#x27;, &amp;#x27;TU&amp;#x27;], &amp;#x27;bymonthday&amp;#x27;: None, &amp;#x27;exdate&amp;#x27;: None}, &amp;#x27;tags&amp;#x27;: {&amp;#x27;course_id&amp;#x27;: 762844, &amp;#x27;lecture_id&amp;#x27;: 6622895, &amp;#x27;send_email&amp;#x27;: False, &amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;lectureroom_id&amp;#x27;: 127062, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;educator_member_id&amp;#x27;: &amp;#x27;d70ce207-930e-4cad-9000-05a8d92b432d&amp;#x27;, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;, &amp;#x27;alarm_offset_seconds&amp;#x27;: 600, &amp;#x27;lectureroom_auto_recording&amp;#x27;: True}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;82f71642-22e9-430b-a599-8977e6cf452d&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;ed5bd286-5db6-4192-85fe-df98e4959a09&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;CH1 \uc18c\ud504\ud2b8\uc6e8\uc5b4 \ud14c\uc2a4\ud2b8 \uae30\ucd08&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: None, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2025-10-20T01:00:00.000Z&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2025-10-20T09:00:00.000Z&amp;#x27;, &amp;#x27;rrule&amp;#x27;: {&amp;#x27;freq&amp;#x27;: &amp;#x27;daily&amp;#x27;, &amp;#x27;until&amp;#x27;: &amp;#x27;2025-10-19T23:59:59.999999+09:00&amp;#x27;, &amp;#x27;count&amp;#x27;: None, &amp;#x27;interval&amp;#x27;: 1, &amp;#x27;bymonth&amp;#x27;: None, &amp;#x27;byday&amp;#x27;: None, &amp;#x27;bymonthday&amp;#x27;: None, &amp;#x27;exdate&amp;#x27;: None}, &amp;#x27;tags&amp;#x27;: {&amp;#x27;course_id&amp;#x27;: 762844, &amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;lectureroom_id&amp;#x27;: 127059, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;educator_member_id&amp;#x27;: &amp;#x27;d70ce207-930e-4cad-9000-05a8d92b432d&amp;#x27;, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;, &amp;#x27;lectureroom_auto_recording&amp;#x27;: True}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;41460ae4-ec21-4d2d-ad9b-a354a790228f&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;6f131df9-378e-494f-ba92-7297e2f2cd85&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;\ud83c\udf71\uc810\uc2ec\uc2dc\uac04\ud83c\udf7d\ufe0f&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: None, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2025-10-20T03:00:00.000Z&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2025-10-20T04:00:00.000Z&amp;#x27;, &amp;#x27;rrule&amp;#x27;: {&amp;#x27;freq&amp;#x27;: &amp;#x27;weekly&amp;#x27;, &amp;#x27;until&amp;#x27;: &amp;#x27;2026-02-24T03:00:00Z&amp;#x27;, &amp;#x27;count&amp;#x27;: None, &amp;#x27;interval&amp;#x27;: 1, &amp;#x27;bymonth&amp;#x27;: None, &amp;#x27;byday&amp;#x27;: [&amp;#x27;MO&amp;#x27;, &amp;#x27;TU&amp;#x27;, &amp;#x27;WE&amp;#x27;, &amp;#x27;TH&amp;#x27;, &amp;#x27;FR&amp;#x27;], &amp;#x27;bymonthday&amp;#x27;: None, &amp;#x27;exdate&amp;#x27;: [&amp;#x27;2025-12-25T03:00:00Z&amp;#x27;, &amp;#x27;2026-01-01T03:00:00Z&amp;#x27;, &amp;#x27;2026-02-16T03:00:00Z&amp;#x27;, &amp;#x27;2026-02-17T03:00:00Z&amp;#x27;, &amp;#x27;2026-02-18T03:00:00Z&amp;#x27;]}, &amp;#x27;tags&amp;#x27;: {&amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;68d2fdb4-712c-4626-a9e4-c1a999bddf0b&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;2c374263-afdd-4293-bec6-4c7dfdc490fc&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;\ud83e\uddea [CH1] \uc18c\ud504\ud2b8\uc6e8\uc5b4 \ud14c\uc2a4\ud2b8 \uae30\ucd08 \ud83d\udcd6&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: None, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2025-10-20T04:00:00.000Z&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2025-10-20T09:00:00.000Z&amp;#x27;, &amp;#x27;rrule&amp;#x27;: {&amp;#x27;freq&amp;#x27;: &amp;#x27;weekly&amp;#x27;, &amp;#x27;until&amp;#x27;: &amp;#x27;2025-10-19T23:59:59.999999+09:00&amp;#x27;, &amp;#x27;count&amp;#x27;: None, &amp;#x27;interval&amp;#x27;: 1, &amp;#x27;bymonth&amp;#x27;: None, &amp;#x27;byday&amp;#x27;: [&amp;#x27;MO&amp;#x27;, &amp;#x27;FR&amp;#x27;, &amp;#x27;TH&amp;#x27;, &amp;#x27;WE&amp;#x27;, &amp;#x27;TU&amp;#x27;], &amp;#x27;bymonthday&amp;#x27;: None, &amp;#x27;exdate&amp;#x27;: None}, &amp;#x27;tags&amp;#x27;: {&amp;#x27;course_id&amp;#x27;: 762844, &amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;lectureroom_id&amp;#x27;: 127061, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;, &amp;#x27;lectureroom_auto_recording&amp;#x27;: True}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;078923ee-d45a-413e-9480-9eacbcc59c4e&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;f6d9e8bc-b6bb-40a5-8de0-bfbf75b02a6c&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;\ud83d\udcf2 QR \uccb4\ud06c\uc544\uc6c3&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: None, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2026-01-02T08:50:00.000Z&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2026-01-02T10:00:00.000Z&amp;#x27;, &amp;#x27;rrule&amp;#x27;: {&amp;#x27;freq&amp;#x27;: &amp;#x27;weekly&amp;#x27;, &amp;#x27;until&amp;#x27;: &amp;#x27;2026-01-31T08:50:00Z&amp;#x27;, &amp;#x27;count&amp;#x27;: None, &amp;#x27;interval&amp;#x27;: 1, &amp;#x27;bymonth&amp;#x27;: None, &amp;#x27;byday&amp;#x27;: [&amp;#x27;FR&amp;#x27;, &amp;#x27;MO&amp;#x27;, &amp;#x27;TU&amp;#x27;, &amp;#x27;WE&amp;#x27;, &amp;#x27;TH&amp;#x27;], &amp;#x27;bymonthday&amp;#x27;: None, &amp;#x27;exdate&amp;#x27;: None}, &amp;#x27;tags&amp;#x27;: {&amp;#x27;course_id&amp;#x27;: 759075, &amp;#x27;send_email&amp;#x27;: False, &amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;, &amp;#x27;alarm_offset_seconds&amp;#x27;: 0}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;2663aea7-966b-4a56-83cc-18e2c74f0a54&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;f1ab8d4c-f357-4226-a3d1-1011eb75f1d8&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;\u26a1\ufe0f [CH11] \uc131\ub2a5 \ud14c\uc2a4\ud2b8 \ubc0f \ubd80\ud558 \ud14c\uc2a4\ud2b8 \ud83c\udfcb\ufe0f&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: None, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2026-01-19T01:00:00.000Z&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2026-01-19T02:00:00.000Z&amp;#x27;, &amp;#x27;rrule&amp;#x27;: {&amp;#x27;freq&amp;#x27;: &amp;#x27;daily&amp;#x27;, &amp;#x27;until&amp;#x27;: &amp;#x27;2026-01-18T23:59:59.999999+09:00&amp;#x27;, &amp;#x27;count&amp;#x27;: None, &amp;#x27;interval&amp;#x27;: 1, &amp;#x27;bymonth&amp;#x27;: None, &amp;#x27;byday&amp;#x27;: None, &amp;#x27;bymonthday&amp;#x27;: None, &amp;#x27;exdate&amp;#x27;: None}, &amp;#x27;tags&amp;#x27;: {&amp;#x27;course_id&amp;#x27;: 766528, &amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;lectureroom_id&amp;#x27;: 132925, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;educator_member_id&amp;#x27;: &amp;#x27;c2437c5a-e492-47c8-8a07-893f170a8115&amp;#x27;, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;e5bc4fa8-cb05-4df2-8a2f-3285ec591473&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;ed53c025-d497-499e-8e1a-074e759ed645&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;\u26a1\ufe0f [CH11] \uc131\ub2a5 \ud14c\uc2a4\ud2b8 \ubc0f \ubd80\ud558 \ud14c\uc2a4\ud2b8 \ud83c\udfcb\ufe0f&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: None, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2026-01-19T01:00:00.000Z&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2026-01-19T09:00:00.000Z&amp;#x27;, &amp;#x27;rrule&amp;#x27;: {&amp;#x27;freq&amp;#x27;: &amp;#x27;daily&amp;#x27;, &amp;#x27;until&amp;#x27;: &amp;#x27;2026-01-24T01:00:00Z&amp;#x27;, &amp;#x27;count&amp;#x27;: None, &amp;#x27;interval&amp;#x27;: 1, &amp;#x27;bymonth&amp;#x27;: None, &amp;#x27;byday&amp;#x27;: None, &amp;#x27;bymonthday&amp;#x27;: None, &amp;#x27;exdate&amp;#x27;: None}, &amp;#x27;tags&amp;#x27;: {&amp;#x27;course_id&amp;#x27;: 766528, &amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;lectureroom_id&amp;#x27;: 132925, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;educator_member_id&amp;#x27;: &amp;#x27;c2437c5a-e492-47c8-8a07-893f170a8115&amp;#x27;, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;2d8399db-52c9-4f9a-8c7e-04de4032735f&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;e25d9f15-47e7-4abc-b68e-abcdcca85691&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;\u2728 [CH14] \uace0\uae09 \uc2a4\ud06c\ub9bd\ud2b8 \uc791\uc131 \ubc0f \ud14c\uc2a4\ud2b8 \uc790\ub3d9\ud654 \ud83d\udcdc&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: None, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2026-01-26T01:00:00.000Z&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2026-01-26T09:00:00.000Z&amp;#x27;, &amp;#x27;rrule&amp;#x27;: {&amp;#x27;freq&amp;#x27;: &amp;#x27;daily&amp;#x27;, &amp;#x27;until&amp;#x27;: &amp;#x27;2026-01-25T23:59:59.999999+09:00&amp;#x27;, &amp;#x27;count&amp;#x27;: None, &amp;#x27;interval&amp;#x27;: 1, &amp;#x27;bymonth&amp;#x27;: None, &amp;#x27;byday&amp;#x27;: None, &amp;#x27;bymonthday&amp;#x27;: None, &amp;#x27;exdate&amp;#x27;: None}, &amp;#x27;tags&amp;#x27;: {&amp;#x27;course_id&amp;#x27;: 766557, &amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;lectureroom_id&amp;#x27;: 132926, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;educator_member_id&amp;#x27;: &amp;#x27;c2437c5a-e492-47c8-8a07-893f170a8115&amp;#x27;, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;7383ef81-4a59-4b7b-b454-8c89e512ce1a&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;5f8e5ea4-2498-4eb1-86c5-565230c7fad6&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;\u2728 [CH12] \uace0\uae09 \uc2a4\ud06c\ub9bd\ud2b8 \uc791\uc131 \ubc0f \ud14c\uc2a4\ud2b8 \uc790\ub3d9\ud654 \ud83d\udcdc&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: None, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2026-01-26T01:00:00.000Z&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2026-01-26T09:00:00.000Z&amp;#x27;, &amp;#x27;rrule&amp;#x27;: {&amp;#x27;freq&amp;#x27;: &amp;#x27;daily&amp;#x27;, &amp;#x27;until&amp;#x27;: &amp;#x27;2026-01-31T01:00:00Z&amp;#x27;, &amp;#x27;count&amp;#x27;: None, &amp;#x27;interval&amp;#x27;: 1, &amp;#x27;bymonth&amp;#x27;: None, &amp;#x27;byday&amp;#x27;: None, &amp;#x27;bymonthday&amp;#x27;: None, &amp;#x27;exdate&amp;#x27;: None}, &amp;#x27;tags&amp;#x27;: {&amp;#x27;course_id&amp;#x27;: 766557, &amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;lectureroom_id&amp;#x27;: 132926, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;educator_member_id&amp;#x27;: &amp;#x27;c2437c5a-e492-47c8-8a07-893f170a8115&amp;#x27;, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;7366cbe1-2318-4fa0-8287-b166a0993d10&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;f9f252bd-6db1-40d8-b958-aec7b35eed04&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;\ud83e\udd81 [\ucf54\uce58]\uc774\uc0c1\uc5fd \uba54\uc778\ucf54\uce58\ub2d8 \uc0c1\uc8fc \uac15\uc758\uc2e4&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: None, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2026-02-02&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2026-02-02&amp;#x27;, &amp;#x27;rrule&amp;#x27;: {&amp;#x27;freq&amp;#x27;: &amp;#x27;weekly&amp;#x27;, &amp;#x27;until&amp;#x27;: &amp;#x27;2026-02-23T15:00:00Z&amp;#x27;, &amp;#x27;count&amp;#x27;: None, &amp;#x27;interval&amp;#x27;: 1, &amp;#x27;bymonth&amp;#x27;: None, &amp;#x27;byday&amp;#x27;: [&amp;#x27;MO&amp;#x27;, &amp;#x27;TU&amp;#x27;, &amp;#x27;WE&amp;#x27;, &amp;#x27;TH&amp;#x27;, &amp;#x27;FR&amp;#x27;], &amp;#x27;bymonthday&amp;#x27;: None, &amp;#x27;exdate&amp;#x27;: None}, &amp;#x27;tags&amp;#x27;: {&amp;#x27;course_id&amp;#x27;: 768550, &amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;lectureroom_id&amp;#x27;: 135101, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;educator_member_id&amp;#x27;: &amp;#x27;c2437c5a-e492-47c8-8a07-893f170a8115&amp;#x27;, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;74235719-d4c8-4f61-bef3-e0b70c617dc2&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;f3f46f20-9143-46d5-9583-802610836e00&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;1\ud300 \ud68c\uc758\uc2e4\ud83e\uddd1\\u200d\ud83d\udcbb\ud83d\udc69\\u200d\ud83d\udcbb\ud83d\udc68\\u200d\ud83d\udcbb&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: &amp;#x27;&amp;lt;p class=&amp;quot;editor-paragraph&amp;quot; dir=&amp;quot;ltr&amp;quot;&amp;gt;&amp;lt;b&amp;gt;&amp;lt;strong class=&amp;quot;editor-text-bold&amp;quot; style=&amp;quot;white-space: pre-wrap;&amp;quot;&amp;gt;\u2b50 QR \uc785/\ud1f4\uc2e4 \uc78a\uc9c0 \ub9d0\uae30!&amp;lt;/strong&amp;gt;&amp;lt;/b&amp;gt;&amp;lt;/p&amp;gt;&amp;lt;div data-lexical-raw-html_v2=&amp;quot;PGh0bWw+PGhlYWQ+PC9oZWFkPjxib2R5PjxhIHN0eWxlPSJkaXNwbGF5OiBpbmxpbmUtYmxvY2s7CiAgICAgICAgICAgICAgYmFja2dyb3VuZDogbGluZWFyLWdyYWRpZW50KDEzNWRlZywgI0E2RTdGRiwgIzAwQzdGRiwgIzAwQTVGRik7CiAgICAgICAgICAgICAgY29sb3I6IHdoaXRlOwogICAgICAgICAgICAgIHBhZGRpbmc6IDE1cHggMjBweDsKICAgICAgICAgICAgICB0ZXh0LWRlY29yYXRpb246IG5vbmU7CiAgICAgICAgICAgICAgYm9yZGVyLXJhZGl1czogMTBweDsKICAgICAgICAgICAgICBmb250LXNpemU6IDE4cHg7CiAgICAgICAgICAgICAgZm9udC13ZWlnaHQ6IGJvbGQ7CiAgICAgICAgICAgICAgdGV4dC1hbGlnbjogY2VudGVyOwogICAgICAgICAgICAgIGZvbnQtZmFtaWx5OiAnUHJldGVuZGFyZCcsIHNhbnMtc2VyaWY7CiAgICAgICAgICAgICAgdHJhbnNpdGlvbjogYWxsIDAuM3MgZWFzZTsKICAgICAgICAgICAgICBib3JkZXI6IG5vbmU7CiAgICAgICAgICAgICAgcG9zaXRpb246IHJlbGF0aXZlOwogICAgICAgICAgICAgIG92ZXJmbG93OiBoaWRkZW47IiBocmVmPSJodHRwczovL3FhdHJhY2suZWxpY2UuaW8vY2xhc3Nyb29tcy9hNmJkOThhMy04M2ZmLTRlNWQtYmE5ZS02YzA0YzY5NTkyZmMvY291cnNlcy83NTkwNzUvbGVjdHVyZXMvNjYwMjcxMSIgaWQ9InNwYWNlQnV0dG9uIj4KICAgICAgICBRUuyKpOy6lAogICAgPC9hPjwvYm9keT48L2h0bWw+&amp;quot; style=&amp;quot;white-space: normal;&amp;quot;&amp;gt;&amp;lt;a style=&amp;quot;display: inline-block;\\n              background: linear-gradient(135deg, #A6E7FF, #00C7FF, #00A5FF);\\n              color: white;\\n              padding: 15px 20px;\\n              text-decoration: none;\\n              border-radius: 10px;\\n              font-size: 18px;\\n              font-weight: bold;\\n              text-align: center;\\n              font-family: \\&amp;#x27;Pretendard\\&amp;#x27;, sans-serif;\\n              transition: all 0.3s ease;\\n              border: none;\\n              position: relative;\\n              overflow: hidden;&amp;quot; href=&amp;quot;https://qatrack.elice.io/classrooms/a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc/courses/759075/lectures/6602711&amp;quot; id=&amp;quot;spaceButton&amp;quot;&amp;gt;\\n        QR\uc2a4\uce94\\n    &amp;lt;/a&amp;gt;&amp;lt;/div&amp;gt;&amp;lt;p class=&amp;quot;editor-paragraph&amp;quot; dir=&amp;quot;ltr&amp;quot;&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;&amp;lt;strong class=&amp;quot;editor-text-bold&amp;quot; style=&amp;quot;white-space: pre-wrap;&amp;quot;&amp;gt;\u2b50 \uc790\ub9ac\uc774\ud0c8\ucd9c\uc11d\ubd80 \ud65c\uc131\ud654\ud558\uae30!&amp;lt;/strong&amp;gt;&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;code spellcheck=&amp;quot;false&amp;quot; style=&amp;quot;white-space: pre-wrap;&amp;quot;&amp;gt;&amp;lt;span class=&amp;quot;editor-text-code&amp;quot;&amp;gt;\uc88c\uce21 \uba54\ub274&amp;lt;/span&amp;gt;&amp;lt;/code&amp;gt;&amp;lt;span style=&amp;quot;white-space: pre-wrap;&amp;quot;&amp;gt;\uc5d0\uc11c &amp;lt;/span&amp;gt;&amp;lt;code spellcheck=&amp;quot;false&amp;quot; style=&amp;quot;white-space: pre-wrap;&amp;quot;&amp;gt;&amp;lt;span class=&amp;quot;editor-text-code&amp;quot;&amp;gt;\ub300\uc2dc\ubcf4\ub4dc&amp;lt;/span&amp;gt;&amp;lt;/code&amp;gt;&amp;lt;span style=&amp;quot;white-space: pre-wrap;&amp;quot;&amp;gt; \ud074\ub9ad!&amp;lt;/span&amp;gt;&amp;lt;/p&amp;gt;&amp;lt;p class=&amp;quot;editor-paragraph&amp;quot; dir=&amp;quot;ltr&amp;quot;&amp;gt;&amp;lt;img src=&amp;quot;https://cdn-api.elice.io/api-attachment/attachment/deccad5203d9497a80ea718d94a95fd5/image.png&amp;quot; alt=&amp;quot;image.png&amp;quot; width=&amp;quot;inherit&amp;quot; height=&amp;quot;inherit&amp;quot;&amp;gt;&amp;lt;br&amp;gt;&amp;lt;/p&amp;gt;&amp;lt;p class=&amp;quot;editor-paragraph&amp;quot; dir=&amp;quot;ltr&amp;quot;&amp;gt;&amp;lt;b&amp;gt;&amp;lt;strong class=&amp;quot;editor-text-bold&amp;quot; style=&amp;quot;white-space: pre-wrap;&amp;quot;&amp;gt;\u2b50&amp;lt;/strong&amp;gt;&amp;lt;/b&amp;gt;&amp;lt;span style=&amp;quot;white-space: pre-wrap;&amp;quot;&amp;gt; &amp;lt;/span&amp;gt;&amp;lt;b&amp;gt;&amp;lt;strong class=&amp;quot;editor-text-bold&amp;quot; style=&amp;quot;white-space: pre-wrap;&amp;quot;&amp;gt;\ub9e4\uc77c\ub9e4\uc77c \uacfc\uc81c \uc81c\ucd9c \uaf2d \ud558\uae30!&amp;lt;/strong&amp;gt;&amp;lt;/b&amp;gt;&amp;lt;/p&amp;gt;&amp;lt;div data-lexical-raw-html_v2=&amp;quot;PGh0bWw+PGhlYWQ+PC9oZWFkPjxib2R5PjxhIGlkPSJ3b3JrQnV0dG9uIiBocmVmPSJodHRwczovL3FhdHJhY2suZWxpY2UuaW8vY2xhc3Nyb29tcy9hNmJkOThhMy04M2ZmLTRlNWQtYmE5ZS02YzA0YzY5NTkyZmMvY291cnNlcy83Njg1NTAvbGVjdHVyZXMvNjY1Nzc3OSIgc3R5bGU9ImRpc3BsYXk6IGlubGluZS1ibG9jazsKICAgICAgICAgICAgICBiYWNrZ3JvdW5kOiBsaW5lYXItZ3JhZGllbnQoMTM1ZGVnLCAjMDBBNUZGLCAjMzcwM0E2KTsKICAgICAgICAgICAgICBjb2xvcjogd2hpdGU7CiAgICAgICAgICAgICAgcGFkZGluZzogMTVweCAyMHB4OwogICAgICAgICAgICAgIHRleHQtZGVjb3JhdGlvbjogbm9uZTsKICAgICAgICAgICAgICBib3JkZXItcmFkaXVzOiAxMHB4OwogICAgICAgICAgICAgIGZvbnQtc2l6ZTogMThweDsKICAgICAgICAgICAgICBmb250LXdlaWdodDogYm9sZDsKICAgICAgICAgICAgICB0ZXh0LWFsaWduOiBjZW50ZXI7CiAgICAgICAgICAgICAgZm9udC1mYW1pbHk6ICdQcmV0ZW5kYXJkJywgc2Fucy1zZXJpZjsKICAgICAgICAgICAgICB0cmFuc2l0aW9uOiBhbGwgMC4zcyBlYXNlOwogICAgICAgICAgICAgIGJvcmRlcjogbm9uZTsKICAgICAgICAgICAgICBwb3NpdGlvbjogcmVsYXRpdmU7CiAgICAgICAgICAgICAgb3ZlcmZsb3c6IGhpZGRlbjsiPgogICAgICAgIOuNsOydvOumrCDqs7zsoJwg7KCc7LacCiAgICA8L2E+PC9ib2R5PjwvaHRtbD4=&amp;quot; style=&amp;quot;white-space: normal;&amp;quot;&amp;gt;&amp;lt;a id=&amp;quot;workButton&amp;quot; href=&amp;quot;https://qatrack.elice.io/classrooms/a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc/courses/768550/lectures/6657779&amp;quot; style=&amp;quot;display: inline-block;\\n              background: linear-gradient(135deg, #00A5FF, #3703A6);\\n              color: white;\\n              padding: 15px 20px;\\n              text-decoration: none;\\n              border-radius: 10px;\\n              font-size: 18px;\\n              font-weight: bold;\\n              text-align: center;\\n              font-family: \\&amp;#x27;Pretendard\\&amp;#x27;, sans-serif;\\n              transition: all 0.3s ease;\\n              border: none;\\n              position: relative;\\n              overflow: hidden;&amp;quot;&amp;gt;\\n        \ub370\uc77c\ub9ac \uacfc\uc81c \uc81c\ucd9c\\n    &amp;lt;/a&amp;gt;&amp;lt;/div&amp;gt;&amp;lt;p class=&amp;quot;editor-paragraph&amp;quot;&amp;gt;&amp;lt;br&amp;gt;&amp;lt;/p&amp;gt;&amp;#x27;, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2026-02-02&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2026-02-23&amp;#x27;, &amp;#x27;rrule&amp;#x27;: None, &amp;#x27;tags&amp;#x27;: {&amp;#x27;course_id&amp;#x27;: 768550, &amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;lectureroom_id&amp;#x27;: 135107, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;855c7008-0ff7-4b82-9c8a-06c6ac7cc14d&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;50dc6d3b-2c19-4342-bb42-f2256b06c9bb&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;3\ud300 \ud68c\uc758\uc2e4\ud83e\uddd1\\u200d\ud83d\udcbb\ud83d\udc69\\u200d\ud83d\udcbb\ud83d\udc68\\u200d\ud83d\udcbb&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: &amp;#x27;&amp;lt;p class=&amp;quot;editor-paragraph&amp;quot; dir=&amp;quot;ltr&amp;quot;&amp;gt;&amp;lt;b&amp;gt;&amp;lt;strong class=&amp;quot;editor-text-bold&amp;quot; style=&amp;quot;white-space: pre-wrap;&amp;quot;&amp;gt;\u2b50 QR \uc785/\ud1f4\uc2e4 \uc78a\uc9c0 \ub9d0\uae30!&amp;lt;/strong&amp;gt;&amp;lt;/b&amp;gt;&amp;lt;/p&amp;gt;&amp;lt;div data-lexical-raw-html_v2=&amp;quot;PGh0bWw+PGhlYWQ+PC9oZWFkPjxib2R5PjxhIHN0eWxlPSJkaXNwbGF5OiBpbmxpbmUtYmxvY2s7CiAgICAgICAgICAgICAgYmFja2dyb3VuZDogbGluZWFyLWdyYWRpZW50KDEzNWRlZywgI0E2RTdGRiwgIzAwQzdGRiwgIzAwQTVGRik7CiAgICAgICAgICAgICAgY29sb3I6IHdoaXRlOwogICAgICAgICAgICAgIHBhZGRpbmc6IDE1cHggMjBweDsKICAgICAgICAgICAgICB0ZXh0LWRlY29yYXRpb246IG5vbmU7CiAgICAgICAgICAgICAgYm9yZGVyLXJhZGl1czogMTBweDsKICAgICAgICAgICAgICBmb250LXNpemU6IDE4cHg7CiAgICAgICAgICAgICAgZm9udC13ZWlnaHQ6IGJvbGQ7CiAgICAgICAgICAgICAgdGV4dC1hbGlnbjogY2VudGVyOwogICAgICAgICAgICAgIGZvbnQtZmFtaWx5OiAnUHJldGVuZGFyZCcsIHNhbnMtc2VyaWY7CiAgICAgICAgICAgICAgdHJhbnNpdGlvbjogYWxsIDAuM3MgZWFzZTsKICAgICAgICAgICAgICBib3JkZXI6IG5vbmU7CiAgICAgICAgICAgICAgcG9zaXRpb246IHJlbGF0aXZlOwogICAgICAgICAgICAgIG92ZXJmbG93OiBoaWRkZW47IiBocmVmPSJodHRwczovL3FhdHJhY2suZWxpY2UuaW8vY2xhc3Nyb29tcy9hNmJkOThhMy04M2ZmLTRlNWQtYmE5ZS02YzA0YzY5NTkyZmMvY291cnNlcy83NTkwNzUvbGVjdHVyZXMvNjYwMjcxMSIgaWQ9InNwYWNlQnV0dG9uIj4KICAgICAgICBRUuyKpOy6lAogICAgPC9hPjwvYm9keT48L2h0bWw+&amp;quot; style=&amp;quot;white-space: normal;&amp;quot;&amp;gt;&amp;lt;a style=&amp;quot;display: inline-block;\\n              background: linear-gradient(135deg, #A6E7FF, #00C7FF, #00A5FF);\\n              color: white;\\n              padding: 15px 20px;\\n              text-decoration: none;\\n              border-radius: 10px;\\n              font-size: 18px;\\n              font-weight: bold;\\n              text-align: center;\\n              font-family: \\&amp;#x27;Pretendard\\&amp;#x27;, sans-serif;\\n              transition: all 0.3s ease;\\n              border: none;\\n              position: relative;\\n              overflow: hidden;&amp;quot; href=&amp;quot;https://qatrack.elice.io/classrooms/a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc/courses/759075/lectures/6602711&amp;quot; id=&amp;quot;spaceButton&amp;quot;&amp;gt;\\n        QR\uc2a4\uce94\\n    &amp;lt;/a&amp;gt;&amp;lt;/div&amp;gt;&amp;lt;p class=&amp;quot;editor-paragraph&amp;quot; dir=&amp;quot;ltr&amp;quot;&amp;gt;&amp;lt;br&amp;gt;&amp;lt;b&amp;gt;&amp;lt;strong class=&amp;quot;editor-text-bold&amp;quot; style=&amp;quot;white-space: pre-wrap;&amp;quot;&amp;gt;\u2b50 \uc790\ub9ac\uc774\ud0c8\ucd9c\uc11d\ubd80 \ud65c\uc131\ud654\ud558\uae30!&amp;lt;/strong&amp;gt;&amp;lt;/b&amp;gt;&amp;lt;br&amp;gt;&amp;lt;code spellcheck=&amp;quot;false&amp;quot; style=&amp;quot;white-space: pre-wrap;&amp;quot;&amp;gt;&amp;lt;span class=&amp;quot;editor-text-code&amp;quot;&amp;gt;\uc88c\uce21 \uba54\ub274&amp;lt;/span&amp;gt;&amp;lt;/code&amp;gt;&amp;lt;span style=&amp;quot;white-space: pre-wrap;&amp;quot;&amp;gt;\uc5d0\uc11c &amp;lt;/span&amp;gt;&amp;lt;code spellcheck=&amp;quot;false&amp;quot; style=&amp;quot;white-space: pre-wrap;&amp;quot;&amp;gt;&amp;lt;span class=&amp;quot;editor-text-code&amp;quot;&amp;gt;\ub300\uc2dc\ubcf4\ub4dc&amp;lt;/span&amp;gt;&amp;lt;/code&amp;gt;&amp;lt;span style=&amp;quot;white-space: pre-wrap;&amp;quot;&amp;gt; \ud074\ub9ad!&amp;lt;/span&amp;gt;&amp;lt;/p&amp;gt;&amp;lt;p class=&amp;quot;editor-paragraph&amp;quot; dir=&amp;quot;ltr&amp;quot;&amp;gt;&amp;lt;img src=&amp;quot;https://cdn-api.elice.io/api-attachment/attachment/deccad5203d9497a80ea718d94a95fd5/image.png&amp;quot; alt=&amp;quot;image.png&amp;quot; width=&amp;quot;inherit&amp;quot; height=&amp;quot;inherit&amp;quot;&amp;gt;&amp;lt;br&amp;gt;&amp;lt;/p&amp;gt;&amp;lt;p class=&amp;quot;editor-paragraph&amp;quot; dir=&amp;quot;ltr&amp;quot;&amp;gt;&amp;lt;b&amp;gt;&amp;lt;strong class=&amp;quot;editor-text-bold&amp;quot; style=&amp;quot;white-space: pre-wrap;&amp;quot;&amp;gt;\u2b50&amp;lt;/strong&amp;gt;&amp;lt;/b&amp;gt;&amp;lt;span style=&amp;quot;white-space: pre-wrap;&amp;quot;&amp;gt; &amp;lt;/span&amp;gt;&amp;lt;b&amp;gt;&amp;lt;strong class=&amp;quot;editor-text-bold&amp;quot; style=&amp;quot;white-space: pre-wrap;&amp;quot;&amp;gt;\ub9e4\uc77c\ub9e4\uc77c \uacfc\uc81c \uc81c\ucd9c \uaf2d \ud558\uae30!&amp;lt;/strong&amp;gt;&amp;lt;/b&amp;gt;&amp;lt;/p&amp;gt;&amp;lt;div data-lexical-raw-html_v2=&amp;quot;PGh0bWw+PGhlYWQ+PC9oZWFkPjxib2R5PjxhIGlkPSJ3b3JrQnV0dG9uIiBocmVmPSJodHRwczovL3FhdHJhY2suZWxpY2UuaW8vY2xhc3Nyb29tcy9hNmJkOThhMy04M2ZmLTRlNWQtYmE5ZS02YzA0YzY5NTkyZmMvY291cnNlcy83Njg1NTAvbGVjdHVyZXMvNjY1Nzc3OSIgc3R5bGU9ImRpc3BsYXk6IGlubGluZS1ibG9jazsKICAgICAgICAgICAgICBiYWNrZ3JvdW5kOiBsaW5lYXItZ3JhZGllbnQoMTM1ZGVnLCAjMDBBNUZGLCAjMzcwM0E2KTsKICAgICAgICAgICAgICBjb2xvcjogd2hpdGU7CiAgICAgICAgICAgICAgcGFkZGluZzogMTVweCAyMHB4OwogICAgICAgICAgICAgIHRleHQtZGVjb3JhdGlvbjogbm9uZTsKICAgICAgICAgICAgICBib3JkZXItcmFkaXVzOiAxMHB4OwogICAgICAgICAgICAgIGZvbnQtc2l6ZTogMThweDsKICAgICAgICAgICAgICBmb250LXdlaWdodDogYm9sZDsKICAgICAgICAgICAgICB0ZXh0LWFsaWduOiBjZW50ZXI7CiAgICAgICAgICAgICAgZm9udC1mYW1pbHk6ICdQcmV0ZW5kYXJkJywgc2Fucy1zZXJpZjsKICAgICAgICAgICAgICB0cmFuc2l0aW9uOiBhbGwgMC4zcyBlYXNlOwogICAgICAgICAgICAgIGJvcmRlcjogbm9uZTsKICAgICAgICAgICAgICBwb3NpdGlvbjogcmVsYXRpdmU7CiAgICAgICAgICAgICAgb3ZlcmZsb3c6IGhpZGRlbjsiPgogICAgICAgIOuNsOydvOumrCDqs7zsoJwg7KCc7LacCiAgICA8L2E+PC9ib2R5PjwvaHRtbD4=&amp;quot; style=&amp;quot;white-space: normal;&amp;quot;&amp;gt;&amp;lt;a id=&amp;quot;workButton&amp;quot; href=&amp;quot;https://qatrack.elice.io/classrooms/a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc/courses/768550/lectures/6657779&amp;quot; style=&amp;quot;display: inline-block;\\n              background: linear-gradient(135deg, #00A5FF, #3703A6);\\n              color: white;\\n              padding: 15px 20px;\\n              text-decoration: none;\\n              border-radius: 10px;\\n              font-size: 18px;\\n              font-weight: bold;\\n              text-align: center;\\n              font-family: \\&amp;#x27;Pretendard\\&amp;#x27;, sans-serif;\\n              transition: all 0.3s ease;\\n              border: none;\\n              position: relative;\\n              overflow: hidden;&amp;quot;&amp;gt;\\n        \ub370\uc77c\ub9ac \uacfc\uc81c \uc81c\ucd9c\\n    &amp;lt;/a&amp;gt;&amp;lt;/div&amp;gt;&amp;lt;p class=&amp;quot;editor-paragraph&amp;quot;&amp;gt;&amp;lt;br&amp;gt;&amp;lt;/p&amp;gt;&amp;#x27;, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2026-02-02&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2026-02-23&amp;#x27;, &amp;#x27;rrule&amp;#x27;: None, &amp;#x27;tags&amp;#x27;: {&amp;#x27;course_id&amp;#x27;: 768550, &amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;lectureroom_id&amp;#x27;: 135111, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;bf440c62-cd8b-40ce-b9c9-092a89690618&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;e4106942-1a66-43d7-8ae5-54a3ac9ce307&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;2\ud300 \ud68c\uc758\uc2e4\ud83e\uddd1\\u200d\ud83d\udcbb\ud83d\udc69\\u200d\ud83d\udcbb\ud83d\udc68\\u200d\ud83d\udcbb&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: None, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2026-02-02&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2026-02-23&amp;#x27;, &amp;#x27;rrule&amp;#x27;: None, &amp;#x27;tags&amp;#x27;: {&amp;#x27;course_id&amp;#x27;: 768550, &amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;lectureroom_id&amp;#x27;: 135109, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;56050c7d-fd50-4e4d-88f6-ca2af5da507b&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;dfbd19e6-02ef-467c-9907-2aa385f39015&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;\ud83c\udf1e\ucd5c\uc885 \ud504\ub85c\uc81d\ud2b8 OT&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: None, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2026-02-02T01:00:00.000Z&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2026-02-02T02:00:00.000Z&amp;#x27;, &amp;#x27;rrule&amp;#x27;: None, &amp;#x27;tags&amp;#x27;: {&amp;#x27;course_id&amp;#x27;: 768550, &amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;lectureroom_id&amp;#x27;: 135100, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;a10dc0c7-e662-4009-8f1d-e65c2b6de33d&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;8234cf12-89d0-4aff-93c3-ae174bc6b797&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;\ud83c\udfc6 \ucd5c\uc885 \ud504\ub85c\uc81d\ud2b8_\uc885\ud569 \ud14c\uc2a4\ud2b8 \uc790\ub3d9\ud654 \ud83d\ude83&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: None, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2026-02-02T01:00:00.000Z&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2026-02-02T13:00:00.000Z&amp;#x27;, &amp;#x27;rrule&amp;#x27;: {&amp;#x27;freq&amp;#x27;: &amp;#x27;weekly&amp;#x27;, &amp;#x27;until&amp;#x27;: &amp;#x27;2026-02-01T23:59:59.999999+09:00&amp;#x27;, &amp;#x27;count&amp;#x27;: None, &amp;#x27;interval&amp;#x27;: 1, &amp;#x27;bymonth&amp;#x27;: None, &amp;#x27;byday&amp;#x27;: [&amp;#x27;MO&amp;#x27;, &amp;#x27;TU&amp;#x27;, &amp;#x27;WE&amp;#x27;, &amp;#x27;TH&amp;#x27;, &amp;#x27;FR&amp;#x27;], &amp;#x27;bymonthday&amp;#x27;: None, &amp;#x27;exdate&amp;#x27;: None}, &amp;#x27;tags&amp;#x27;: {&amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;28dad72d-35e0-49fe-97d0-e76355c7a023&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;8918ec8e-cc77-46f3-8ca4-97aa4c645bdf&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;\ud83c\udfc6 \ucd5c\uc885 \ud504\ub85c\uc81d\ud2b8_\uc885\ud569 \ud14c\uc2a4\ud2b8 \uc790\ub3d9\ud654 \ud83d\ude83&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: None, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2026-02-02T02:00:00.000Z&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2026-02-02T13:00:00.000Z&amp;#x27;, &amp;#x27;rrule&amp;#x27;: {&amp;#x27;freq&amp;#x27;: &amp;#x27;weekly&amp;#x27;, &amp;#x27;until&amp;#x27;: &amp;#x27;2026-02-01T23:59:59.999999+09:00&amp;#x27;, &amp;#x27;count&amp;#x27;: None, &amp;#x27;interval&amp;#x27;: 1, &amp;#x27;bymonth&amp;#x27;: None, &amp;#x27;byday&amp;#x27;: [&amp;#x27;MO&amp;#x27;, &amp;#x27;TU&amp;#x27;, &amp;#x27;WE&amp;#x27;, &amp;#x27;TH&amp;#x27;, &amp;#x27;FR&amp;#x27;], &amp;#x27;bymonthday&amp;#x27;: None, &amp;#x27;exdate&amp;#x27;: None}, &amp;#x27;tags&amp;#x27;: {&amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;2f8af69d-9d2d-456c-91d1-11837fba5a2e&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;16318198-294b-4d89-85a0-72f8f9f355bf&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;\ud83c\udfc6 \ucd5c\uc885 \ud504\ub85c\uc81d\ud2b8_\uc885\ud569 \ud14c\uc2a4\ud2b8 \uc790\ub3d9\ud654 \u2699\ufe0f&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: None, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2026-02-02T02:00:00.000Z&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2026-02-02T13:00:00.000Z&amp;#x27;, &amp;#x27;rrule&amp;#x27;: {&amp;#x27;freq&amp;#x27;: &amp;#x27;weekly&amp;#x27;, &amp;#x27;until&amp;#x27;: &amp;#x27;2026-02-02T02:00:00.999000Z&amp;#x27;, &amp;#x27;count&amp;#x27;: None, &amp;#x27;interval&amp;#x27;: 1, &amp;#x27;bymonth&amp;#x27;: None, &amp;#x27;byday&amp;#x27;: [&amp;#x27;MO&amp;#x27;, &amp;#x27;TU&amp;#x27;, &amp;#x27;WE&amp;#x27;, &amp;#x27;TH&amp;#x27;, &amp;#x27;FR&amp;#x27;], &amp;#x27;bymonthday&amp;#x27;: None, &amp;#x27;exdate&amp;#x27;: None}, &amp;#x27;tags&amp;#x27;: {&amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;7a3cd467-a48f-4360-b397-746115a7e6db&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;3f7a0ef9-1e8e-4b89-bac8-a5b87f95eea2&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;\ud83c\udfc6 \ucd5c\uc885 \ud504\ub85c\uc81d\ud2b8_\uc885\ud569 \ud14c\uc2a4\ud2b8 \uc790\ub3d9\ud654 \ud83d\ude83&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: None, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2026-02-02T02:00:00.000Z&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2026-02-02T12:00:00.000Z&amp;#x27;, &amp;#x27;rrule&amp;#x27;: {&amp;#x27;freq&amp;#x27;: &amp;#x27;weekly&amp;#x27;, &amp;#x27;until&amp;#x27;: &amp;#x27;2026-02-01T23:59:59.999999+09:00&amp;#x27;, &amp;#x27;count&amp;#x27;: None, &amp;#x27;interval&amp;#x27;: 1, &amp;#x27;bymonth&amp;#x27;: None, &amp;#x27;byday&amp;#x27;: [&amp;#x27;MO&amp;#x27;, &amp;#x27;TU&amp;#x27;, &amp;#x27;WE&amp;#x27;, &amp;#x27;TH&amp;#x27;, &amp;#x27;FR&amp;#x27;], &amp;#x27;bymonthday&amp;#x27;: None, &amp;#x27;exdate&amp;#x27;: None}, &amp;#x27;tags&amp;#x27;: {&amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;e0a83890-676a-4448-8a15-87d7b11661f3&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;733c450a-4269-491f-8ff4-bec05d6df10f&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;\ud83c\udfc6 \ucd5c\uc885 \ud504\ub85c\uc81d\ud2b8_\uc885\ud569 \ud14c\uc2a4\ud2b8 \uc790\ub3d9\ud654 \ud83d\ude83&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: None, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2026-02-02T02:00:00.000Z&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2026-02-02T13:00:00.000Z&amp;#x27;, &amp;#x27;rrule&amp;#x27;: {&amp;#x27;freq&amp;#x27;: &amp;#x27;weekly&amp;#x27;, &amp;#x27;until&amp;#x27;: &amp;#x27;2026-02-02T02:00:00Z&amp;#x27;, &amp;#x27;count&amp;#x27;: None, &amp;#x27;interval&amp;#x27;: 1, &amp;#x27;bymonth&amp;#x27;: None, &amp;#x27;byday&amp;#x27;: [&amp;#x27;MO&amp;#x27;, &amp;#x27;TU&amp;#x27;, &amp;#x27;WE&amp;#x27;, &amp;#x27;TH&amp;#x27;, &amp;#x27;FR&amp;#x27;], &amp;#x27;bymonthday&amp;#x27;: None, &amp;#x27;exdate&amp;#x27;: None}, &amp;#x27;tags&amp;#x27;: {&amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;effeb1e8-7cf0-4119-97e7-566a3a3f4315&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;c2f805c6-38fd-4265-8d04-15116a3ca8b3&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;\ud83c\udfc6 \ucd5c\uc885 \ud504\ub85c\uc81d\ud2b8_\uc885\ud569 \ud14c\uc2a4\ud2b8 \uc790\ub3d9\ud654 \ud83d\ude83&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: None, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2026-02-02T02:00:00.000Z&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2026-02-02T13:00:00.000Z&amp;#x27;, &amp;#x27;rrule&amp;#x27;: {&amp;#x27;freq&amp;#x27;: &amp;#x27;weekly&amp;#x27;, &amp;#x27;until&amp;#x27;: &amp;#x27;2026-02-02T02:00:00.999000Z&amp;#x27;, &amp;#x27;count&amp;#x27;: None, &amp;#x27;interval&amp;#x27;: 1, &amp;#x27;bymonth&amp;#x27;: None, &amp;#x27;byday&amp;#x27;: [&amp;#x27;MO&amp;#x27;, &amp;#x27;TU&amp;#x27;, &amp;#x27;WE&amp;#x27;, &amp;#x27;TH&amp;#x27;, &amp;#x27;FR&amp;#x27;], &amp;#x27;bymonthday&amp;#x27;: None, &amp;#x27;exdate&amp;#x27;: None}, &amp;#x27;tags&amp;#x27;: {&amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;b48b7e6e-53f1-4681-bba4-d90dd605c50b&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;d0729757-8e41-4430-9682-0fe4cb0da5c6&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27; \ud83c\udf7d\ufe0f\uc800\ub141\uc2dc\uac04\ud83c\udf71&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: None, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2026-02-02T09:00:00.000Z&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2026-02-02T10:00:00.000Z&amp;#x27;, &amp;#x27;rrule&amp;#x27;: {&amp;#x27;freq&amp;#x27;: &amp;#x27;weekly&amp;#x27;, &amp;#x27;until&amp;#x27;: &amp;#x27;2026-02-25T09:00:00Z&amp;#x27;, &amp;#x27;count&amp;#x27;: None, &amp;#x27;interval&amp;#x27;: 1, &amp;#x27;bymonth&amp;#x27;: None, &amp;#x27;byday&amp;#x27;: [&amp;#x27;MO&amp;#x27;, &amp;#x27;TU&amp;#x27;, &amp;#x27;WE&amp;#x27;, &amp;#x27;TH&amp;#x27;, &amp;#x27;FR&amp;#x27;], &amp;#x27;bymonthday&amp;#x27;: None, &amp;#x27;exdate&amp;#x27;: [&amp;#x27;2026-02-16T09:00:00Z&amp;#x27;, &amp;#x27;2026-02-17T09:00:00Z&amp;#x27;, &amp;#x27;2026-02-18T09:00:00Z&amp;#x27;, &amp;#x27;2026-02-24T09:00:00Z&amp;#x27;]}, &amp;#x27;tags&amp;#x27;: {&amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;ca80621a-047f-4bb9-9587-3ff3e6e0552b&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;1362c518-fc9a-46d3-bb00-35cc05ee005c&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;\ud83d\udcf2 QR \uccb4\ud06c\uc544\uc6c3&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: None, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2026-02-02T12:50:00.000Z&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2026-02-02T14:00:00.000Z&amp;#x27;, &amp;#x27;rrule&amp;#x27;: {&amp;#x27;freq&amp;#x27;: &amp;#x27;daily&amp;#x27;, &amp;#x27;until&amp;#x27;: &amp;#x27;2026-02-05T12:50:00Z&amp;#x27;, &amp;#x27;count&amp;#x27;: None, &amp;#x27;interval&amp;#x27;: 1, &amp;#x27;bymonth&amp;#x27;: None, &amp;#x27;byday&amp;#x27;: None, &amp;#x27;bymonthday&amp;#x27;: None, &amp;#x27;exdate&amp;#x27;: None}, &amp;#x27;tags&amp;#x27;: {&amp;#x27;course_id&amp;#x27;: 759075, &amp;#x27;send_email&amp;#x27;: False, &amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;educator_member_id&amp;#x27;: &amp;#x27;c2437c5a-e492-47c8-8a07-893f170a8115&amp;#x27;, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;, &amp;#x27;alarm_offset_seconds&amp;#x27;: 600}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;0dd77a61-12f8-4047-995e-fa9eb1e3ca67&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;6634410f-a2f4-44e3-9ac9-7e7c33fe41b3&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;\ud83d\udcf2 QR \uccb4\ud06c\uc544\uc6c3&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: None, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2026-02-02T13:00:00.000Z&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2026-02-02T14:00:00.000Z&amp;#x27;, &amp;#x27;rrule&amp;#x27;: {&amp;#x27;freq&amp;#x27;: &amp;#x27;daily&amp;#x27;, &amp;#x27;until&amp;#x27;: &amp;#x27;2026-02-01T23:59:59.999999+09:00&amp;#x27;, &amp;#x27;count&amp;#x27;: None, &amp;#x27;interval&amp;#x27;: 1, &amp;#x27;bymonth&amp;#x27;: None, &amp;#x27;byday&amp;#x27;: None, &amp;#x27;bymonthday&amp;#x27;: None, &amp;#x27;exdate&amp;#x27;: None}, &amp;#x27;tags&amp;#x27;: {&amp;#x27;course_id&amp;#x27;: 759075, &amp;#x27;send_email&amp;#x27;: False, &amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;educator_member_id&amp;#x27;: &amp;#x27;c2437c5a-e492-47c8-8a07-893f170a8115&amp;#x27;, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;, &amp;#x27;alarm_offset_seconds&amp;#x27;: 600}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;391d1624-92b3-480e-9881-efac1c5df878&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;ff94beb4-79aa-44ee-9212-94480b2b682c&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;\ud83c\udfc6 \ucd5c\uc885 \ud504\ub85c\uc81d\ud2b8_\uc885\ud569 \ud14c\uc2a4\ud2b8 \uc790\ub3d9\ud654 \ud83d\ude83&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: None, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2026-02-03T01:00:00.000Z&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2026-02-03T12:00:00.000Z&amp;#x27;, &amp;#x27;rrule&amp;#x27;: {&amp;#x27;freq&amp;#x27;: &amp;#x27;weekly&amp;#x27;, &amp;#x27;until&amp;#x27;: &amp;#x27;2026-02-03T01:00:00Z&amp;#x27;, &amp;#x27;count&amp;#x27;: None, &amp;#x27;interval&amp;#x27;: 1, &amp;#x27;bymonth&amp;#x27;: None, &amp;#x27;byday&amp;#x27;: [&amp;#x27;MO&amp;#x27;, &amp;#x27;TU&amp;#x27;, &amp;#x27;WE&amp;#x27;, &amp;#x27;TH&amp;#x27;, &amp;#x27;FR&amp;#x27;], &amp;#x27;bymonthday&amp;#x27;: None, &amp;#x27;exdate&amp;#x27;: None}, &amp;#x27;tags&amp;#x27;: {&amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;99645ded-40b8-4888-8c16-93504a9048ce&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;79081dea-d3d1-4e9e-8937-86d06dff688d&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;\ud83c\udfc6 \ucd5c\uc885 \ud504\ub85c\uc81d\ud2b8_\uc885\ud569 \ud14c\uc2a4\ud2b8 \uc790\ub3d9\ud654 \ud83d\ude83&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: None, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2026-02-03T01:00:00.000Z&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2026-02-03T13:00:00.000Z&amp;#x27;, &amp;#x27;rrule&amp;#x27;: {&amp;#x27;freq&amp;#x27;: &amp;#x27;weekly&amp;#x27;, &amp;#x27;until&amp;#x27;: &amp;#x27;2026-02-04T23:59:59.999999+09:00&amp;#x27;, &amp;#x27;count&amp;#x27;: None, &amp;#x27;interval&amp;#x27;: 1, &amp;#x27;bymonth&amp;#x27;: None, &amp;#x27;byday&amp;#x27;: [&amp;#x27;MO&amp;#x27;, &amp;#x27;TU&amp;#x27;, &amp;#x27;WE&amp;#x27;, &amp;#x27;TH&amp;#x27;, &amp;#x27;FR&amp;#x27;], &amp;#x27;bymonthday&amp;#x27;: None, &amp;#x27;exdate&amp;#x27;: None}, &amp;#x27;tags&amp;#x27;: {&amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;ce9d774d-38d3-4a53-a0a0-982dc65224f5&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;9999aef0-16d7-45d4-a158-21ca46d90856&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;\ud83c\udfc6 \ucd5c\uc885 \ud504\ub85c\uc81d\ud2b8_\uc885\ud569 \ud14c\uc2a4\ud2b8 \uc790\ub3d9\ud654 \ud83d\ude83&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: None, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2026-02-03T01:00:00.000Z&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2026-02-03T13:00:00.000Z&amp;#x27;, &amp;#x27;rrule&amp;#x27;: {&amp;#x27;freq&amp;#x27;: &amp;#x27;weekly&amp;#x27;, &amp;#x27;until&amp;#x27;: &amp;#x27;2026-02-04T01:00:00.999000Z&amp;#x27;, &amp;#x27;count&amp;#x27;: None, &amp;#x27;interval&amp;#x27;: 1, &amp;#x27;bymonth&amp;#x27;: None, &amp;#x27;byday&amp;#x27;: [&amp;#x27;MO&amp;#x27;, &amp;#x27;TU&amp;#x27;, &amp;#x27;WE&amp;#x27;, &amp;#x27;TH&amp;#x27;, &amp;#x27;FR&amp;#x27;], &amp;#x27;bymonthday&amp;#x27;: None, &amp;#x27;exdate&amp;#x27;: [&amp;#x27;2026-02-03T01:00:00Z&amp;#x27;]}, &amp;#x27;tags&amp;#x27;: {&amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;5cfd416c-23a1-4423-8aba-668f58659551&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;6dea8ac3-b5fc-4bab-bcba-0256d8233c18&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;\ubd80\ud558 \ud14c\uc2a4\ud2b8&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: None, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2026-02-04T09:00:00.000Z&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2026-02-04T12:00:00.000Z&amp;#x27;, &amp;#x27;rrule&amp;#x27;: {&amp;#x27;freq&amp;#x27;: &amp;#x27;weekly&amp;#x27;, &amp;#x27;until&amp;#x27;: &amp;#x27;2026-02-03T23:59:59.999999+09:00&amp;#x27;, &amp;#x27;count&amp;#x27;: None, &amp;#x27;interval&amp;#x27;: 1, &amp;#x27;bymonth&amp;#x27;: None, &amp;#x27;byday&amp;#x27;: [&amp;#x27;WE&amp;#x27;, &amp;#x27;MO&amp;#x27;, &amp;#x27;TU&amp;#x27;, &amp;#x27;TH&amp;#x27;, &amp;#x27;FR&amp;#x27;], &amp;#x27;bymonthday&amp;#x27;: None, &amp;#x27;exdate&amp;#x27;: None}, &amp;#x27;tags&amp;#x27;: {&amp;#x27;course_id&amp;#x27;: 768575, &amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;b4313d7c-43a2-4b0d-a23e-b35fa14b3076&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;8d06e1e5-71fe-46c5-a0c8-1aceeef03003&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;\u2696\ufe0f\ubd80\ud558\ud14c\uc2a4\ud2b8\ud83e\udd98&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: &amp;#x27;&amp;lt;p class=&amp;quot;editor-paragraph&amp;quot;&amp;gt;&amp;lt;br&amp;gt;&amp;lt;/p&amp;gt;&amp;#x27;, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2026-02-04T09:00:00.000Z&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2026-02-04T12:00:00.000Z&amp;#x27;, &amp;#x27;rrule&amp;#x27;: {&amp;#x27;freq&amp;#x27;: &amp;#x27;weekly&amp;#x27;, &amp;#x27;until&amp;#x27;: &amp;#x27;2026-02-04T09:00:00Z&amp;#x27;, &amp;#x27;count&amp;#x27;: None, &amp;#x27;interval&amp;#x27;: 1, &amp;#x27;bymonth&amp;#x27;: None, &amp;#x27;byday&amp;#x27;: [&amp;#x27;WE&amp;#x27;, &amp;#x27;MO&amp;#x27;, &amp;#x27;TU&amp;#x27;, &amp;#x27;TH&amp;#x27;, &amp;#x27;FR&amp;#x27;], &amp;#x27;bymonthday&amp;#x27;: None, &amp;#x27;exdate&amp;#x27;: [&amp;#x27;2026-02-13T09:00:00Z&amp;#x27;]}, &amp;#x27;tags&amp;#x27;: {&amp;#x27;course_id&amp;#x27;: 768575, &amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;c75b00d4-716f-4927-9e89-a174cbc6b820&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;abe87f57-fa19-4ce0-8820-cfda41dcd190&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;\u2696\ufe0f\ubd80\ud558 \ud14c\uc2a4\ud2b8\ud83e\udd98&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: None, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2026-02-04T09:00:00.000Z&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2026-02-04T12:00:00.000Z&amp;#x27;, &amp;#x27;rrule&amp;#x27;: {&amp;#x27;freq&amp;#x27;: &amp;#x27;weekly&amp;#x27;, &amp;#x27;until&amp;#x27;: &amp;#x27;2026-02-17T09:00:00Z&amp;#x27;, &amp;#x27;count&amp;#x27;: None, &amp;#x27;interval&amp;#x27;: 1, &amp;#x27;bymonth&amp;#x27;: None, &amp;#x27;byday&amp;#x27;: [&amp;#x27;WE&amp;#x27;, &amp;#x27;MO&amp;#x27;, &amp;#x27;TU&amp;#x27;, &amp;#x27;TH&amp;#x27;, &amp;#x27;FR&amp;#x27;], &amp;#x27;bymonthday&amp;#x27;: None, &amp;#x27;exdate&amp;#x27;: [&amp;#x27;2026-02-16T09:00:00Z&amp;#x27;]}, &amp;#x27;tags&amp;#x27;: {&amp;#x27;course_id&amp;#x27;: 768575, &amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;cd4ce49d-c37e-4330-8c89-4a29c0e6edd9&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;30c4ac42-4c83-4c51-b646-7a2603e13c68&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;\u2696\ufe0f\ubd80\ud558\ud14c\uc2a4\ud2b8\ud83e\udd98&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: &amp;#x27;&amp;lt;p class=&amp;quot;editor-paragraph&amp;quot;&amp;gt;&amp;lt;br&amp;gt;&amp;lt;/p&amp;gt;&amp;#x27;, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2026-02-04T09:00:00.000Z&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2026-02-04T12:00:00.000Z&amp;#x27;, &amp;#x27;rrule&amp;#x27;: {&amp;#x27;freq&amp;#x27;: &amp;#x27;weekly&amp;#x27;, &amp;#x27;until&amp;#x27;: &amp;#x27;2026-02-03T23:59:59.999999+09:00&amp;#x27;, &amp;#x27;count&amp;#x27;: None, &amp;#x27;interval&amp;#x27;: 1, &amp;#x27;bymonth&amp;#x27;: None, &amp;#x27;byday&amp;#x27;: [&amp;#x27;WE&amp;#x27;, &amp;#x27;MO&amp;#x27;, &amp;#x27;TU&amp;#x27;, &amp;#x27;TH&amp;#x27;, &amp;#x27;FR&amp;#x27;], &amp;#x27;bymonthday&amp;#x27;: None, &amp;#x27;exdate&amp;#x27;: [&amp;#x27;2026-02-13T09:00:00Z&amp;#x27;]}, &amp;#x27;tags&amp;#x27;: {&amp;#x27;course_id&amp;#x27;: 768575, &amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;00524ab8-7018-4506-b400-d37fa8a2a67b&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;f97dcb5d-7b7c-4a9f-8827-5188c848a320&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;\ud83c\udfc6 \ucd5c\uc885 \ud504\ub85c\uc81d\ud2b8_\uc885\ud569 \ud14c\uc2a4\ud2b8 \uc790\ub3d9\ud654 \ud83d\ude83&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: None, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2026-02-05T01:00:00.000Z&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2026-02-05T12:00:00.000Z&amp;#x27;, &amp;#x27;rrule&amp;#x27;: {&amp;#x27;freq&amp;#x27;: &amp;#x27;weekly&amp;#x27;, &amp;#x27;until&amp;#x27;: &amp;#x27;2026-02-25T01:00:00Z&amp;#x27;, &amp;#x27;count&amp;#x27;: None, &amp;#x27;interval&amp;#x27;: 1, &amp;#x27;bymonth&amp;#x27;: None, &amp;#x27;byday&amp;#x27;: [&amp;#x27;MO&amp;#x27;, &amp;#x27;TU&amp;#x27;, &amp;#x27;WE&amp;#x27;, &amp;#x27;TH&amp;#x27;, &amp;#x27;FR&amp;#x27;], &amp;#x27;bymonthday&amp;#x27;: None, &amp;#x27;exdate&amp;#x27;: [&amp;#x27;2026-02-16T01:00:00Z&amp;#x27;, &amp;#x27;2026-02-17T01:00:00Z&amp;#x27;, &amp;#x27;2026-02-18T01:00:00Z&amp;#x27;, &amp;#x27;2026-02-24T01:00:00Z&amp;#x27;]}, &amp;#x27;tags&amp;#x27;: {&amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;98971508-9f56-417a-8165-8b7a3b1b1494&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;e2c2d259-e4c0-4ed1-b2ff-fee74c7d7da9&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;\ud83c\udfc6 \ucd5c\uc885 \ud504\ub85c\uc81d\ud2b8_\uc885\ud569 \ud14c\uc2a4\ud2b8 \uc790\ub3d9\ud654 \ud83d\ude83&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: None, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2026-02-05T02:00:00.000Z&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2026-02-05T12:00:00.000Z&amp;#x27;, &amp;#x27;rrule&amp;#x27;: {&amp;#x27;freq&amp;#x27;: &amp;#x27;weekly&amp;#x27;, &amp;#x27;until&amp;#x27;: &amp;#x27;2026-02-05T02:00:00Z&amp;#x27;, &amp;#x27;count&amp;#x27;: None, &amp;#x27;interval&amp;#x27;: 1, &amp;#x27;bymonth&amp;#x27;: None, &amp;#x27;byday&amp;#x27;: [&amp;#x27;MO&amp;#x27;, &amp;#x27;TU&amp;#x27;, &amp;#x27;WE&amp;#x27;, &amp;#x27;TH&amp;#x27;, &amp;#x27;FR&amp;#x27;], &amp;#x27;bymonthday&amp;#x27;: None, &amp;#x27;exdate&amp;#x27;: None}, &amp;#x27;tags&amp;#x27;: {&amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;6f35118b-185d-4169-81cd-d63ed328abbf&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;8981851e-fbd6-4dd6-b0cf-a3f6280072da&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;\ud83d\udcf2 QR \uccb4\ud06c\uc544\uc6c3&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: None, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2026-02-05T11:50:00.000Z&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2026-02-05T13:00:00.000Z&amp;#x27;, &amp;#x27;rrule&amp;#x27;: {&amp;#x27;freq&amp;#x27;: &amp;#x27;weekly&amp;#x27;, &amp;#x27;until&amp;#x27;: &amp;#x27;2026-02-08T11:50:00.999000Z&amp;#x27;, &amp;#x27;count&amp;#x27;: None, &amp;#x27;interval&amp;#x27;: 1, &amp;#x27;bymonth&amp;#x27;: None, &amp;#x27;byday&amp;#x27;: [&amp;#x27;TH&amp;#x27;, &amp;#x27;MO&amp;#x27;, &amp;#x27;TU&amp;#x27;, &amp;#x27;WE&amp;#x27;, &amp;#x27;FR&amp;#x27;], &amp;#x27;bymonthday&amp;#x27;: None, &amp;#x27;exdate&amp;#x27;: [&amp;#x27;2026-02-18T11:50:00Z&amp;#x27;, &amp;#x27;2026-02-17T11:50:00Z&amp;#x27;, &amp;#x27;2026-02-16T11:50:00Z&amp;#x27;]}, &amp;#x27;tags&amp;#x27;: {&amp;#x27;course_id&amp;#x27;: 759075, &amp;#x27;send_email&amp;#x27;: False, &amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;educator_member_id&amp;#x27;: &amp;#x27;c2437c5a-e492-47c8-8a07-893f170a8115&amp;#x27;, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;, &amp;#x27;alarm_offset_seconds&amp;#x27;: 600}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;54658e16-8df7-48b4-85a7-a89951c25354&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;8fdf348a-32ae-4572-8bf2-23bebe3db012&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;\ud83d\udcf2 QR \uccb4\ud06c\uc544\uc6c3&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: None, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2026-02-05T12:00:00.000Z&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2026-02-05T13:00:00.000Z&amp;#x27;, &amp;#x27;rrule&amp;#x27;: {&amp;#x27;freq&amp;#x27;: &amp;#x27;weekly&amp;#x27;, &amp;#x27;until&amp;#x27;: &amp;#x27;2026-02-04T23:59:59.999999+09:00&amp;#x27;, &amp;#x27;count&amp;#x27;: None, &amp;#x27;interval&amp;#x27;: 1, &amp;#x27;bymonth&amp;#x27;: None, &amp;#x27;byday&amp;#x27;: [&amp;#x27;TH&amp;#x27;, &amp;#x27;MO&amp;#x27;, &amp;#x27;TU&amp;#x27;, &amp;#x27;WE&amp;#x27;, &amp;#x27;FR&amp;#x27;], &amp;#x27;bymonthday&amp;#x27;: None, &amp;#x27;exdate&amp;#x27;: [&amp;#x27;2026-02-18T12:00:00Z&amp;#x27;, &amp;#x27;2026-02-17T12:00:00Z&amp;#x27;, &amp;#x27;2026-02-16T12:00:00Z&amp;#x27;]}, &amp;#x27;tags&amp;#x27;: {&amp;#x27;course_id&amp;#x27;: 759075, &amp;#x27;send_email&amp;#x27;: False, &amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;educator_member_id&amp;#x27;: &amp;#x27;c2437c5a-e492-47c8-8a07-893f170a8115&amp;#x27;, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;, &amp;#x27;alarm_offset_seconds&amp;#x27;: 600}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;0d61d36c-a2f9-403e-a6f1-8667dd0d78a2&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;2e46725d-5dab-4e94-9c3d-24b72c0e9fca&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;\ud83c\udfc6 \ucd5c\uc885 \ud504\ub85c\uc81d\ud2b8_\uc885\ud569 \ud14c\uc2a4\ud2b8 \uc790\ub3d9\ud654 \ud83d\ude83&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: None, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2026-02-09T01:00:00.000Z&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2026-02-09T13:00:00.000Z&amp;#x27;, &amp;#x27;rrule&amp;#x27;: {&amp;#x27;freq&amp;#x27;: &amp;#x27;weekly&amp;#x27;, &amp;#x27;until&amp;#x27;: &amp;#x27;2026-02-09T01:00:00Z&amp;#x27;, &amp;#x27;count&amp;#x27;: None, &amp;#x27;interval&amp;#x27;: 1, &amp;#x27;bymonth&amp;#x27;: None, &amp;#x27;byday&amp;#x27;: [&amp;#x27;MO&amp;#x27;, &amp;#x27;TU&amp;#x27;, &amp;#x27;WE&amp;#x27;, &amp;#x27;TH&amp;#x27;, &amp;#x27;FR&amp;#x27;], &amp;#x27;bymonthday&amp;#x27;: None, &amp;#x27;exdate&amp;#x27;: None}, &amp;#x27;tags&amp;#x27;: {&amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;06364fe8-c2d9-4290-895c-4422e385463f&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;c429cea7-0100-48fe-94dc-5f5a5faf7220&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;\ud83d\udcf2 QR \uccb4\ud06c\uc544\uc6c3&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: None, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2026-02-09T11:50:00.000Z&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2026-02-09T13:00:00.000Z&amp;#x27;, &amp;#x27;rrule&amp;#x27;: {&amp;#x27;freq&amp;#x27;: &amp;#x27;weekly&amp;#x27;, &amp;#x27;until&amp;#x27;: &amp;#x27;2026-02-08T23:59:59.999999+09:00&amp;#x27;, &amp;#x27;count&amp;#x27;: None, &amp;#x27;interval&amp;#x27;: 1, &amp;#x27;bymonth&amp;#x27;: None, &amp;#x27;byday&amp;#x27;: [&amp;#x27;TH&amp;#x27;, &amp;#x27;MO&amp;#x27;, &amp;#x27;TU&amp;#x27;, &amp;#x27;WE&amp;#x27;, &amp;#x27;FR&amp;#x27;], &amp;#x27;bymonthday&amp;#x27;: None, &amp;#x27;exdate&amp;#x27;: [&amp;#x27;2026-02-18T11:50:00Z&amp;#x27;, &amp;#x27;2026-02-17T11:50:00Z&amp;#x27;, &amp;#x27;2026-02-16T11:50:00Z&amp;#x27;]}, &amp;#x27;tags&amp;#x27;: {&amp;#x27;course_id&amp;#x27;: 759075, &amp;#x27;send_email&amp;#x27;: False, &amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;educator_member_id&amp;#x27;: &amp;#x27;c2437c5a-e492-47c8-8a07-893f170a8115&amp;#x27;, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;, &amp;#x27;alarm_offset_seconds&amp;#x27;: 600}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;24152918-d45b-4921-b02b-7772f9d78abb&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;eaaa59ca-2166-4fe0-a2e2-607245c6cdb7&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;\ud83d\udcf2 QR \uccb4\ud06c\uc544\uc6c3&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: None, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2026-02-09T11:50:00.000Z&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2026-02-09T13:00:00.000Z&amp;#x27;, &amp;#x27;rrule&amp;#x27;: {&amp;#x27;freq&amp;#x27;: &amp;#x27;weekly&amp;#x27;, &amp;#x27;until&amp;#x27;: &amp;#x27;2026-02-24T11:50:00Z&amp;#x27;, &amp;#x27;count&amp;#x27;: None, &amp;#x27;interval&amp;#x27;: 1, &amp;#x27;bymonth&amp;#x27;: None, &amp;#x27;byday&amp;#x27;: [&amp;#x27;TH&amp;#x27;, &amp;#x27;MO&amp;#x27;, &amp;#x27;TU&amp;#x27;, &amp;#x27;WE&amp;#x27;, &amp;#x27;FR&amp;#x27;], &amp;#x27;bymonthday&amp;#x27;: None, &amp;#x27;exdate&amp;#x27;: [&amp;#x27;2026-02-18T11:50:00Z&amp;#x27;, &amp;#x27;2026-02-17T11:50:00Z&amp;#x27;, &amp;#x27;2026-02-16T11:50:00Z&amp;#x27;]}, &amp;#x27;tags&amp;#x27;: {&amp;#x27;course_id&amp;#x27;: 759075, &amp;#x27;send_email&amp;#x27;: False, &amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;educator_member_id&amp;#x27;: &amp;#x27;c2437c5a-e492-47c8-8a07-893f170a8115&amp;#x27;, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;, &amp;#x27;alarm_offset_seconds&amp;#x27;: 600}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;967ef0d2-6efe-4592-9402-38e877d16f97&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;6e11a766-2e30-46e6-ae15-2a7fbd3ba0bd&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;\ud83d\udcf2 QR \uccb4\ud06c\uc544\uc6c3&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: None, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2026-02-09T12:50:00.000Z&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2026-02-09T14:00:00.000Z&amp;#x27;, &amp;#x27;rrule&amp;#x27;: {&amp;#x27;freq&amp;#x27;: &amp;#x27;weekly&amp;#x27;, &amp;#x27;until&amp;#x27;: &amp;#x27;2026-02-08T23:59:59.999999+09:00&amp;#x27;, &amp;#x27;count&amp;#x27;: None, &amp;#x27;interval&amp;#x27;: 1, &amp;#x27;bymonth&amp;#x27;: None, &amp;#x27;byday&amp;#x27;: [&amp;#x27;TH&amp;#x27;, &amp;#x27;MO&amp;#x27;, &amp;#x27;TU&amp;#x27;, &amp;#x27;WE&amp;#x27;, &amp;#x27;FR&amp;#x27;], &amp;#x27;bymonthday&amp;#x27;: None, &amp;#x27;exdate&amp;#x27;: [&amp;#x27;2026-02-18T12:50:00Z&amp;#x27;, &amp;#x27;2026-02-17T12:50:00Z&amp;#x27;, &amp;#x27;2026-02-16T12:50:00Z&amp;#x27;]}, &amp;#x27;tags&amp;#x27;: {&amp;#x27;course_id&amp;#x27;: 759075, &amp;#x27;send_email&amp;#x27;: False, &amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;educator_member_id&amp;#x27;: &amp;#x27;c2437c5a-e492-47c8-8a07-893f170a8115&amp;#x27;, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;, &amp;#x27;alarm_offset_seconds&amp;#x27;: 600}}, {&amp;#x27;id&amp;#x27;: &amp;#x27;bc8752cb-efec-4a08-9d26-fb9e9f0f4a02&amp;#x27;, &amp;#x27;uid&amp;#x27;: &amp;#x27;7b1e4555-9b1d-4a5c-95d2-7f2e87ef3002&amp;#x27;, &amp;#x27;recurrence_id&amp;#x27;: None, &amp;#x27;summary&amp;#x27;: &amp;#x27;\ud83d\udc34\uc124\uc5f0\ud734\ud83d\udd34&amp;#x27;, &amp;#x27;lecture_title&amp;#x27;: None, &amp;#x27;description&amp;#x27;: &amp;#x27;&amp;lt;p class=&amp;quot;editor-paragraph&amp;quot; dir=&amp;quot;ltr&amp;quot;&amp;gt;&amp;lt;span style=&amp;quot;white-space: pre-wrap;&amp;quot;&amp;gt;\uc0c8\ud574 \ubcf5 \ub9ce\uc774 \ubc1b\uc73c\uc138\uc694 \ud83d\ude0a &amp;lt;/span&amp;gt;&amp;lt;/p&amp;gt;&amp;#x27;, &amp;#x27;dt_start&amp;#x27;: &amp;#x27;2026-02-14&amp;#x27;, &amp;#x27;dt_end&amp;#x27;: &amp;#x27;2026-02-18&amp;#x27;, &amp;#x27;rrule&amp;#x27;: None, &amp;#x27;tags&amp;#x27;: {&amp;#x27;classroom_id&amp;#x27;: &amp;#x27;a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&amp;#x27;, &amp;#x27;organization_id&amp;#x27;: 4653, &amp;#x27;classroom_time_zone&amp;#x27;: &amp;#x27;KST&amp;#x27;}}]\n\uccab \ubc88\uc9f8 \uc77c\uc815: \ud83d\udcf1QR \uccb4\ud06c\uc778\n&#34;}], &#34;api_automation/tests/test_schedule.py::test_schedule_lecturoom_enter[135107]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_automation/tests/test_schedule.py::test_schedule_lecturoom_enter[135107]&#34;, &#34;duration&#34;: &#34;791 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_automation/tests/test_schedule.py::test_schedule_lecturoom_enter[135107]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;791 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stdout call -----------------------------\n\n\uc751\ub2f5 \ucf54\ub4dc : {&amp;#x27;status&amp;#x27;: &amp;#x27;ok&amp;#x27;, &amp;#x27;status_code&amp;#x27;: 200, &amp;#x27;reason&amp;#x27;: None}\nlecture_room_id: 135107\n\uac15\uc758\uc2e4 \uc815\ubcf4: 1\ud300 \ud68c\uc758\uc2e4\ud83e\uddd1\u200d\ud83d\udcbb\ud83d\udc69\u200d\ud83d\udcbb\ud83d\udc68\u200d\ud83d\udcbb\n\uc2e4\uc2dc\uac04 \ucc38\uc5ec\uc911\uc778 \uad50\uc721\uc790: 1\n\uc2e4\uc2dc\uac04 \ucc38\uc5ec\uc911\uc778 \uc218\uac15\uc790: 3\n&#34;}], &#34;api_automation/tests/test_schedule.py::test_schedule_lecturoom_enter[135109]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_automation/tests/test_schedule.py::test_schedule_lecturoom_enter[135109]&#34;, &#34;duration&#34;: &#34;60 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_automation/tests/test_schedule.py::test_schedule_lecturoom_enter[135109]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;60 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stdout call -----------------------------\n\n\uc751\ub2f5 \ucf54\ub4dc : {&amp;#x27;status&amp;#x27;: &amp;#x27;ok&amp;#x27;, &amp;#x27;status_code&amp;#x27;: 200, &amp;#x27;reason&amp;#x27;: None}\nlecture_room_id: 135109\n\uac15\uc758\uc2e4 \uc815\ubcf4: 2\ud300 \ud68c\uc758\uc2e4\ud83e\uddd1\u200d\ud83d\udcbb\ud83d\udc69\u200d\ud83d\udcbb\ud83d\udc68\u200d\ud83d\udcbb\n\uc2e4\uc2dc\uac04 \ucc38\uc5ec\uc911\uc778 \uad50\uc721\uc790: 1\n\uc2e4\uc2dc\uac04 \ucc38\uc5ec\uc911\uc778 \uc218\uac15\uc790: 5\n&#34;}], &#34;api_automation/tests/test_schedule.py::test_schedule_lecturoom_enter[135111]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;api_automation/tests/test_schedule.py::test_schedule_lecturoom_enter[135111]&#34;, &#34;duration&#34;: &#34;138 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;api_automation/tests/test_schedule.py::test_schedule_lecturoom_enter[135111]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;138 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stdout call -----------------------------\n\n\uc751\ub2f5 \ucf54\ub4dc : {&amp;#x27;status&amp;#x27;: &amp;#x27;ok&amp;#x27;, &amp;#x27;status_code&amp;#x27;: 200, &amp;#x27;reason&amp;#x27;: None}\nlecture_room_id: 135111\n\uac15\uc758\uc2e4 \uc815\ubcf4: 3\ud300 \ud68c\uc758\uc2e4\ud83e\uddd1\u200d\ud83d\udcbb\ud83d\udc69\u200d\ud83d\udcbb\ud83d\udc68\u200d\ud83d\udcbb\n\uc2e4\uc2dc\uac04 \ucc38\uc5ec\uc911\uc778 \uad50\uc721\uc790: 1\n\uc2e4\uc2dc\uac04 \ucc38\uc5ec\uc911\uc778 \uc218\uac15\uc790: 5\n&#34;}]}, &#34;renderCollapsed&#34;: [&#34;passed&#34;], &#34;initialSort&#34;: &#34;result&#34;, &#34;title&#34;: &#34;report.html&#34;}"></div>
+    <script>
+      (function(){function r(e,n,t){function o(i,f){if(!n[i]){if(!e[i]){var c="function"==typeof require&&require;if(!f&&c)return c(i,!0);if(u)return u(i,!0);var a=new Error("Cannot find module '"+i+"'");throw a.code="MODULE_NOT_FOUND",a}var p=n[i]={exports:{}};e[i][0].call(p.exports,function(r){var n=e[i][1][r];return o(n||r)},p,p.exports,r,e,n,t)}return n[i].exports}for(var u="function"==typeof require&&require,i=0;i<t.length;i++)o(t[i]);return o}return r})()({1:[function(require,module,exports){
+const { getCollapsedCategory, setCollapsedIds } = require('./storage.js')
+
+class DataManager {
+    setManager(data) {
+        const collapsedCategories = [...getCollapsedCategory(data.renderCollapsed)]
+        const collapsedIds = []
+        const tests = Object.values(data.tests).flat().map((test, index) => {
+            const collapsed = collapsedCategories.includes(test.result.toLowerCase())
+            const id = `test_${index}`
+            if (collapsed) {
+                collapsedIds.push(id)
+            }
+            return {
+                ...test,
+                id,
+                collapsed,
+            }
+        })
+        const dataBlob = { ...data, tests }
+        this.data = { ...dataBlob }
+        this.renderData = { ...dataBlob }
+        setCollapsedIds(collapsedIds)
+    }
+
+    get allData() {
+        return { ...this.data }
+    }
+
+    resetRender() {
+        this.renderData = { ...this.data }
+    }
+
+    setRender(data) {
+        this.renderData.tests = [...data]
+    }
+
+    toggleCollapsedItem(id) {
+        this.renderData.tests = this.renderData.tests.map((test) =>
+            test.id === id ? { ...test, collapsed: !test.collapsed } : test,
+        )
+    }
+
+    set allCollapsed(collapsed) {
+        this.renderData = { ...this.renderData, tests: [...this.renderData.tests.map((test) => (
+            { ...test, collapsed }
+        ))] }
+    }
+
+    get testSubset() {
+        return [...this.renderData.tests]
+    }
+
+    get environment() {
+        return this.renderData.environment
+    }
+
+    get initialSort() {
+        return this.data.initialSort
+    }
+}
+
+module.exports = {
+    manager: new DataManager(),
+}
+
+},{"./storage.js":8}],2:[function(require,module,exports){
+const mediaViewer = require('./mediaviewer.js')
+const templateEnvRow = document.getElementById('template_environment_row')
+const templateResult = document.getElementById('template_results-table__tbody')
+
+function htmlToElements(html) {
+    const temp = document.createElement('template')
+    temp.innerHTML = html
+    return temp.content.childNodes
+}
+
+const find = (selector, elem) => {
+    if (!elem) {
+        elem = document
+    }
+    return elem.querySelector(selector)
+}
+
+const findAll = (selector, elem) => {
+    if (!elem) {
+        elem = document
+    }
+    return [...elem.querySelectorAll(selector)]
+}
+
+const dom = {
+    getStaticRow: (key, value) => {
+        const envRow = templateEnvRow.content.cloneNode(true)
+        const isObj = typeof value === 'object' && value !== null
+        const values = isObj ? Object.keys(value).map((k) => `${k}: ${value[k]}`) : null
+
+        const valuesElement = htmlToElements(
+            values ? `<ul>${values.map((val) => `<li>${val}</li>`).join('')}<ul>` : `<div>${value}</div>`)[0]
+        const td = findAll('td', envRow)
+        td[0].textContent = key
+        td[1].appendChild(valuesElement)
+
+        return envRow
+    },
+    getResultTBody: ({ testId, id, log, extras, resultsTableRow, tableHtml, result, collapsed }) => {
+        const resultBody = templateResult.content.cloneNode(true)
+        resultBody.querySelector('tbody').classList.add(result.toLowerCase())
+        resultBody.querySelector('tbody').id = testId
+        resultBody.querySelector('.collapsible').dataset.id = id
+
+        resultsTableRow.forEach((html) => {
+            const t = document.createElement('template')
+            t.innerHTML = html
+            resultBody.querySelector('.collapsible').appendChild(t.content)
+        })
+
+        if (log) {
+            // Wrap lines starting with "E" with span.error to color those lines red
+            const wrappedLog = log.replace(/^E.*$/gm, (match) => `<span class="error">${match}</span>`)
+            resultBody.querySelector('.log').innerHTML = wrappedLog
+        } else {
+            resultBody.querySelector('.log').remove()
+        }
+
+        if (collapsed) {
+            resultBody.querySelector('.collapsible > td')?.classList.add('collapsed')
+            resultBody.querySelector('.extras-row').classList.add('hidden')
+        } else {
+            resultBody.querySelector('.collapsible > td')?.classList.remove('collapsed')
+        }
+
+        const media = []
+        extras?.forEach(({ name, format_type, content }) => {
+            if (['image', 'video'].includes(format_type)) {
+                media.push({ path: content, name, format_type })
+            }
+
+            if (format_type === 'html') {
+                resultBody.querySelector('.extraHTML').insertAdjacentHTML('beforeend', `<div>${content}</div>`)
+            }
+        })
+        mediaViewer.setup(resultBody, media)
+
+        // Add custom html from the pytest_html_results_table_html hook
+        tableHtml?.forEach((item) => {
+            resultBody.querySelector('td[class="extra"]').insertAdjacentHTML('beforeend', item)
+        })
+
+        return resultBody
+    },
+}
+
+module.exports = {
+    dom,
+    htmlToElements,
+    find,
+    findAll,
+}
+
+},{"./mediaviewer.js":6}],3:[function(require,module,exports){
+const { manager } = require('./datamanager.js')
+const { doSort } = require('./sort.js')
+const storageModule = require('./storage.js')
+
+const getFilteredSubSet = (filter) =>
+    manager.allData.tests.filter(({ result }) => filter.includes(result.toLowerCase()))
+
+const doInitFilter = () => {
+    const currentFilter = storageModule.getVisible()
+    const filteredSubset = getFilteredSubSet(currentFilter)
+    manager.setRender(filteredSubset)
+}
+
+const doFilter = (type, show) => {
+    if (show) {
+        storageModule.showCategory(type)
+    } else {
+        storageModule.hideCategory(type)
+    }
+
+    const currentFilter = storageModule.getVisible()
+    const filteredSubset = getFilteredSubSet(currentFilter)
+    manager.setRender(filteredSubset)
+
+    const sortColumn = storageModule.getSort()
+    doSort(sortColumn, true)
+}
+
+module.exports = {
+    doFilter,
+    doInitFilter,
+}
+
+},{"./datamanager.js":1,"./sort.js":7,"./storage.js":8}],4:[function(require,module,exports){
+const { redraw, bindEvents, renderStatic } = require('./main.js')
+const { doInitFilter } = require('./filter.js')
+const { doInitSort } = require('./sort.js')
+const { manager } = require('./datamanager.js')
+const data = JSON.parse(document.getElementById('data-container').dataset.jsonblob)
+
+function init() {
+    manager.setManager(data)
+    doInitFilter()
+    doInitSort()
+    renderStatic()
+    redraw()
+    bindEvents()
+}
+
+init()
+
+},{"./datamanager.js":1,"./filter.js":3,"./main.js":5,"./sort.js":7}],5:[function(require,module,exports){
+const { dom, find, findAll } = require('./dom.js')
+const { manager } = require('./datamanager.js')
+const { doSort } = require('./sort.js')
+const { doFilter } = require('./filter.js')
+const {
+    getVisible,
+    getCollapsedIds,
+    setCollapsedIds,
+    getSort,
+    getSortDirection,
+    possibleFilters,
+} = require('./storage.js')
+
+const removeChildren = (node) => {
+    while (node.firstChild) {
+        node.removeChild(node.firstChild)
+    }
+}
+
+const renderStatic = () => {
+    const renderEnvironmentTable = () => {
+        const environment = manager.environment
+        const rows = Object.keys(environment).map((key) => dom.getStaticRow(key, environment[key]))
+        const table = document.getElementById('environment')
+        removeChildren(table)
+        rows.forEach((row) => table.appendChild(row))
+    }
+    renderEnvironmentTable()
+}
+
+const addItemToggleListener = (elem) => {
+    elem.addEventListener('click', ({ target }) => {
+        const id = target.parentElement.dataset.id
+        manager.toggleCollapsedItem(id)
+
+        const collapsedIds = getCollapsedIds()
+        if (collapsedIds.includes(id)) {
+            const updated = collapsedIds.filter((item) => item !== id)
+            setCollapsedIds(updated)
+        } else {
+            collapsedIds.push(id)
+            setCollapsedIds(collapsedIds)
+        }
+        redraw()
+    })
+}
+
+const renderContent = (tests) => {
+    const sortAttr = getSort(manager.initialSort)
+    const sortAsc = JSON.parse(getSortDirection())
+    const rows = tests.map(dom.getResultTBody)
+    const table = document.getElementById('results-table')
+    const tableHeader = document.getElementById('results-table-head')
+
+    const newTable = document.createElement('table')
+    newTable.id = 'results-table'
+
+    // remove all sorting classes and set the relevant
+    findAll('.sortable', tableHeader).forEach((elem) => elem.classList.remove('asc', 'desc'))
+    tableHeader.querySelector(`.sortable[data-column-type="${sortAttr}"]`)?.classList.add(sortAsc ? 'desc' : 'asc')
+    newTable.appendChild(tableHeader)
+
+    if (!rows.length) {
+        const emptyTable = document.getElementById('template_results-table__body--empty').content.cloneNode(true)
+        newTable.appendChild(emptyTable)
+    } else {
+        rows.forEach((row) => {
+            if (!!row) {
+                findAll('.collapsible td:not(.col-links', row).forEach(addItemToggleListener)
+                find('.logexpander', row).addEventListener('click',
+                    (evt) => evt.target.parentNode.classList.toggle('expanded'),
+                )
+                newTable.appendChild(row)
+            }
+        })
+    }
+
+    table.replaceWith(newTable)
+}
+
+const renderDerived = () => {
+    const currentFilter = getVisible()
+    possibleFilters.forEach((result) => {
+        const input = document.querySelector(`input[data-test-result="${result}"]`)
+        input.checked = currentFilter.includes(result)
+    })
+}
+
+const bindEvents = () => {
+    const filterColumn = (evt) => {
+        const { target: element } = evt
+        const { testResult } = element.dataset
+
+        doFilter(testResult, element.checked)
+        const collapsedIds = getCollapsedIds()
+        const updated = manager.renderData.tests.map((test) => {
+            return {
+                ...test,
+                collapsed: collapsedIds.includes(test.id),
+            }
+        })
+        manager.setRender(updated)
+        redraw()
+    }
+
+    const header = document.getElementById('environment-header')
+    header.addEventListener('click', () => {
+        const table = document.getElementById('environment')
+        table.classList.toggle('hidden')
+        header.classList.toggle('collapsed')
+    })
+
+    findAll('input[name="filter_checkbox"]').forEach((elem) => {
+        elem.addEventListener('click', filterColumn)
+    })
+
+    findAll('.sortable').forEach((elem) => {
+        elem.addEventListener('click', (evt) => {
+            const { target: element } = evt
+            const { columnType } = element.dataset
+            doSort(columnType)
+            redraw()
+        })
+    })
+
+    document.getElementById('show_all_details').addEventListener('click', () => {
+        manager.allCollapsed = false
+        setCollapsedIds([])
+        redraw()
+    })
+    document.getElementById('hide_all_details').addEventListener('click', () => {
+        manager.allCollapsed = true
+        const allIds = manager.renderData.tests.map((test) => test.id)
+        setCollapsedIds(allIds)
+        redraw()
+    })
+}
+
+const redraw = () => {
+    const { testSubset } = manager
+
+    renderContent(testSubset)
+    renderDerived()
+}
+
+module.exports = {
+    redraw,
+    bindEvents,
+    renderStatic,
+}
+
+},{"./datamanager.js":1,"./dom.js":2,"./filter.js":3,"./sort.js":7,"./storage.js":8}],6:[function(require,module,exports){
+class MediaViewer {
+    constructor(assets) {
+        this.assets = assets
+        this.index = 0
+    }
+
+    nextActive() {
+        this.index = this.index === this.assets.length - 1 ? 0 : this.index + 1
+        return [this.activeFile, this.index]
+    }
+
+    prevActive() {
+        this.index = this.index === 0 ? this.assets.length - 1 : this.index -1
+        return [this.activeFile, this.index]
+    }
+
+    get currentIndex() {
+        return this.index
+    }
+
+    get activeFile() {
+        return this.assets[this.index]
+    }
+}
+
+
+const setup = (resultBody, assets) => {
+    if (!assets.length) {
+        resultBody.querySelector('.media').classList.add('hidden')
+        return
+    }
+
+    const mediaViewer = new MediaViewer(assets)
+    const container = resultBody.querySelector('.media-container')
+    const leftArrow = resultBody.querySelector('.media-container__nav--left')
+    const rightArrow = resultBody.querySelector('.media-container__nav--right')
+    const mediaName = resultBody.querySelector('.media__name')
+    const counter = resultBody.querySelector('.media__counter')
+    const imageEl = resultBody.querySelector('img')
+    const sourceEl = resultBody.querySelector('source')
+    const videoEl = resultBody.querySelector('video')
+
+    const setImg = (media, index) => {
+        if (media?.format_type === 'image') {
+            imageEl.src = media.path
+
+            imageEl.classList.remove('hidden')
+            videoEl.classList.add('hidden')
+        } else if (media?.format_type === 'video') {
+            sourceEl.src = media.path
+
+            videoEl.classList.remove('hidden')
+            imageEl.classList.add('hidden')
+        }
+
+        mediaName.innerText = media?.name
+        counter.innerText = `${index + 1} / ${assets.length}`
+    }
+    setImg(mediaViewer.activeFile, mediaViewer.currentIndex)
+
+    const moveLeft = () => {
+        const [media, index] = mediaViewer.prevActive()
+        setImg(media, index)
+    }
+    const doRight = () => {
+        const [media, index] = mediaViewer.nextActive()
+        setImg(media, index)
+    }
+    const openImg = () => {
+        window.open(mediaViewer.activeFile.path, '_blank')
+    }
+    if (assets.length === 1) {
+        container.classList.add('media-container--fullscreen')
+    } else {
+        leftArrow.addEventListener('click', moveLeft)
+        rightArrow.addEventListener('click', doRight)
+    }
+    imageEl.addEventListener('click', openImg)
+}
+
+module.exports = {
+    setup,
+}
+
+},{}],7:[function(require,module,exports){
+const { manager } = require('./datamanager.js')
+const storageModule = require('./storage.js')
+
+const genericSort = (list, key, ascending, customOrder) => {
+    let sorted
+    if (customOrder) {
+        sorted = list.sort((a, b) => {
+            const aValue = a.result.toLowerCase()
+            const bValue = b.result.toLowerCase()
+
+            const aIndex = customOrder.findIndex((item) => item.toLowerCase() === aValue)
+            const bIndex = customOrder.findIndex((item) => item.toLowerCase() === bValue)
+
+            // Compare the indices to determine the sort order
+            return aIndex - bIndex
+        })
+    } else {
+        sorted = list.sort((a, b) => a[key] === b[key] ? 0 : a[key] > b[key] ? 1 : -1)
+    }
+
+    if (ascending) {
+        sorted.reverse()
+    }
+    return sorted
+}
+
+const durationSort = (list, ascending) => {
+    const parseDuration = (duration) => {
+        if (duration.includes(':')) {
+            // If it's in the format "HH:mm:ss"
+            const [hours, minutes, seconds] = duration.split(':').map(Number)
+            return (hours * 3600 + minutes * 60 + seconds) * 1000
+        } else {
+            // If it's in the format "nnn ms"
+            return parseInt(duration)
+        }
+    }
+    const sorted = list.sort((a, b) => parseDuration(a['duration']) - parseDuration(b['duration']))
+    if (ascending) {
+        sorted.reverse()
+    }
+    return sorted
+}
+
+const doInitSort = () => {
+    const type = storageModule.getSort(manager.initialSort)
+    const ascending = storageModule.getSortDirection()
+    const list = manager.testSubset
+    const initialOrder = ['Error', 'Failed', 'Rerun', 'XFailed', 'XPassed', 'Skipped', 'Passed']
+
+    storageModule.setSort(type)
+    storageModule.setSortDirection(ascending)
+
+    if (type?.toLowerCase() === 'original') {
+        manager.setRender(list)
+    } else {
+        let sortedList
+        switch (type) {
+        case 'duration':
+            sortedList = durationSort(list, ascending)
+            break
+        case 'result':
+            sortedList = genericSort(list, type, ascending, initialOrder)
+            break
+        default:
+            sortedList = genericSort(list, type, ascending)
+            break
+        }
+        manager.setRender(sortedList)
+    }
+}
+
+const doSort = (type, skipDirection) => {
+    const newSortType = storageModule.getSort(manager.initialSort) !== type
+    const currentAsc = storageModule.getSortDirection()
+    let ascending
+    if (skipDirection) {
+        ascending = currentAsc
+    } else {
+        ascending = newSortType ? false : !currentAsc
+    }
+    storageModule.setSort(type)
+    storageModule.setSortDirection(ascending)
+
+    const list = manager.testSubset
+    const sortedList = type === 'duration' ? durationSort(list, ascending) : genericSort(list, type, ascending)
+    manager.setRender(sortedList)
+}
+
+module.exports = {
+    doInitSort,
+    doSort,
+}
+
+},{"./datamanager.js":1,"./storage.js":8}],8:[function(require,module,exports){
+const possibleFilters = [
+    'passed',
+    'skipped',
+    'failed',
+    'error',
+    'xfailed',
+    'xpassed',
+    'rerun',
+]
+
+const getVisible = () => {
+    const url = new URL(window.location.href)
+    const settings = new URLSearchParams(url.search).get('visible')
+    const lower = (item) => {
+        const lowerItem = item.toLowerCase()
+        if (possibleFilters.includes(lowerItem)) {
+            return lowerItem
+        }
+        return null
+    }
+    return settings === null ?
+        possibleFilters :
+        [...new Set(settings?.split(',').map(lower).filter((item) => item))]
+}
+
+const hideCategory = (categoryToHide) => {
+    const url = new URL(window.location.href)
+    const visibleParams = new URLSearchParams(url.search).get('visible')
+    const currentVisible = visibleParams ? visibleParams.split(',') : [...possibleFilters]
+    const settings = [...new Set(currentVisible)].filter((f) => f !== categoryToHide).join(',')
+
+    url.searchParams.set('visible', settings)
+    window.history.pushState({}, null, unescape(url.href))
+}
+
+const showCategory = (categoryToShow) => {
+    if (typeof window === 'undefined') {
+        return
+    }
+    const url = new URL(window.location.href)
+    const currentVisible = new URLSearchParams(url.search).get('visible')?.split(',').filter(Boolean) ||
+        [...possibleFilters]
+    const settings = [...new Set([categoryToShow, ...currentVisible])]
+    const noFilter = possibleFilters.length === settings.length || !settings.length
+
+    noFilter ? url.searchParams.delete('visible') : url.searchParams.set('visible', settings.join(','))
+    window.history.pushState({}, null, unescape(url.href))
+}
+
+const getSort = (initialSort) => {
+    const url = new URL(window.location.href)
+    let sort = new URLSearchParams(url.search).get('sort')
+    if (!sort) {
+        sort = initialSort || 'result'
+    }
+    return sort
+}
+
+const setSort = (type) => {
+    const url = new URL(window.location.href)
+    url.searchParams.set('sort', type)
+    window.history.pushState({}, null, unescape(url.href))
+}
+
+const getCollapsedCategory = (renderCollapsed) => {
+    let categories
+    if (typeof window !== 'undefined') {
+        const url = new URL(window.location.href)
+        const collapsedItems = new URLSearchParams(url.search).get('collapsed')
+        switch (true) {
+        case !renderCollapsed && collapsedItems === null:
+            categories = ['passed']
+            break
+        case collapsedItems?.length === 0 || /^["']{2}$/.test(collapsedItems):
+            categories = []
+            break
+        case /^all$/.test(collapsedItems) || collapsedItems === null && /^all$/.test(renderCollapsed):
+            categories = [...possibleFilters]
+            break
+        default:
+            categories = collapsedItems?.split(',').map((item) => item.toLowerCase()) || renderCollapsed
+            break
+        }
+    } else {
+        categories = []
+    }
+    return categories
+}
+
+const getSortDirection = () => JSON.parse(sessionStorage.getItem('sortAsc')) || false
+const setSortDirection = (ascending) => sessionStorage.setItem('sortAsc', ascending)
+
+const getCollapsedIds = () => JSON.parse(sessionStorage.getItem('collapsedIds')) || []
+const setCollapsedIds = (list) => sessionStorage.setItem('collapsedIds', JSON.stringify(list))
+
+module.exports = {
+    getVisible,
+    hideCategory,
+    showCategory,
+    getCollapsedIds,
+    setCollapsedIds,
+    getSort,
+    setSort,
+    getSortDirection,
+    setSortDirection,
+    getCollapsedCategory,
+    possibleFilters,
+}
+
+},{}]},{},[4]);
+    </script>
+  </footer>
+</html>
