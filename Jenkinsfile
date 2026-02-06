@@ -35,7 +35,7 @@ pipeline {
                 sh '''
                 RELATIVE_PATH=$(pwd | sed 's|/var/jenkins_home/||')
 
-                # PYTHONDONTWRITEBYTECODE=1 설정을 통해 root 소유의 __pycache__ 생성을 막습니다.
+                # -e PYTHONDONTWRITEBYTECODE=1 추가하여 root 소유의 캐시 생성을 원천 차단
                 docker run --rm \
                 -u root \
                 -e PYTHONDONTWRITEBYTECODE=1 \
@@ -46,8 +46,8 @@ pipeline {
                 pip install --upgrade pip && \
                 pip install pytest allure-pytest pyautogui python3-Xlib requests && \
                 
-                # 테스트 실행 전 secrets 파일이 있는지 체크 (이전 단계에서 생성했어야 함)
-                ls -F secrets/auth_root.json || echo '⚠️ 경고: auth_root.json 파일이 없습니다!'
+                # 실행 전 파일 체크
+                ls -F api_automation/utils/ || echo 'Directory not found'
 
                 xvfb-run --server-args='-screen 0 1024x768x24' \
                 pytest api_automation/tests --alluredir=allure-results || true
