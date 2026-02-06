@@ -43,7 +43,7 @@ __all__ = [
     "PROJECT_ROOT",
     "USER",
     "AUTH_TOKEN"
-    "COMMON_HEADERS", "BoardConstant", "ORG_NAME"  # 유승수 코치님 코드리뷰 피드백 반영(김나라)
+    "COMMON_HEADERS", "BoardConstant", "ORG_NAME"  # 유코치님 코드리뷰 피드백 반영(김나라)
 ]
 
 print(f"[DEBUG] USER = {USER}")
