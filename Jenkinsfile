@@ -7,15 +7,6 @@ pipeline {
     }
 
     stages {
-        stage('Clean Workspace') {
-            steps {
-                // 1. root 권한으로 생성된 파일들까지 지우기 위해 docker를 활용합니다.
-                sh "docker run --rm -v ${WORKSPACE}:/app -w /app alpine sh -c 'rm -rf * .[^.]*'"
-                // 2. 남은 찌꺼기 정리
-                deleteDir()
-            }
-        }
-
         stage('Checkout') {
             steps {
                 // 1. 소스코드 다운로드
