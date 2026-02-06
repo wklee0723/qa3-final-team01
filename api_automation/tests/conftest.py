@@ -34,14 +34,7 @@ def dashboard_api(api_client):
 
 
 
-
-
-"""
-파일명 : conftest.py
-작성자 : 김나라
-대분류 : 테스트 설정 및 피스처
-내용 : 게시판 API 테스트를 위한 공통 피스처 설정 (BoardActionsApi 객체 주입)
-"""
+#===== 김나라 ======
 
 import pytest
 # 유코치님 피드백 반영 - 절대 경로 임포트 방식
