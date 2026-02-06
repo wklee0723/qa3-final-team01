@@ -28,16 +28,17 @@ pipeline {
             steps {
                 withCredentials([file(credentialsId: 'auth-root-json', variable: 'AUTH_JSON')]) {
                     sh '''
-                    # 1. Root가 잠가버린 폴더를 다시 Jenkins(1000) 소유로 강제 변경 (이게 핵심)
-                    # 만약 폴더가 없어도 에러 안 나게 || true 처리
-                    docker run --rm -v $(pwd):/work -w /work busybox chown -R 1000:1000 . || true
+                    # 1. [핵심] Root가 잠가버린 현재 폴더(.)의 소유권을 다시 젠킨스(1000)로 뺏어옵니다.
+                    # busybox(root)를 이용해 소유권을 강제로 변경합니다.
+                    docker run --rm -v $(pwd):/work -w /work busybox chown -R 1000:1000 .
 
-                    # 2. 이제 권한이 풀렸으니 파일 복사가 됩니다.
                     RELATIVE_PATH=$(pwd | sed 's|/var/jenkins_home/||')
+
+                    # 2. 이제 권한이 풀렸으므로 폴더 생성과 파일 복사가 정상적으로 됩니다.
                     mkdir -p secrets
                     cp $AUTH_JSON secrets/auth_root.json
 
-                    # 3. 테스트 실행 (아까처럼 돌아갑니다)
+                    # 3. 테스트 실행 (아까처럼 Pytest가 돌아가는 단계)
                     docker run --rm \
                     -u root \
                     -e PYTHONDONTWRITEBYTECODE=1 \
@@ -50,7 +51,7 @@ pipeline {
                     xvfb-run --server-args='-screen 0 1024x768x24' \
                     python3 -m pytest api_automation/tests --alluredir=allure-results || true
                     
-                    # 4. 마지막에 다시 권한을 풀어줘야 다음 빌드가 안 꼬임
+                    # 4. 테스트 끝난 후 다시 권한을 돌려줘야 다음 빌드 때 안 꼬입니다.
                     chown -R 1000:1000 .
                     "
                     '''
