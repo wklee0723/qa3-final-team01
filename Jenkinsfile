@@ -29,28 +29,30 @@ pipeline {
         // 2. 이 단계에서 Docker 컨테이너를 '직접' 실행하여 그 안에서 테스트를 수행합니다.
         stage('Run Test in Docker') {
             steps {
-                sh '''
-                # 1. 현재 워크스페이스의 상대 경로를 추출합니다.
-                # 컨테이너 안에서는 /var/jenkins_home/workspace/team01_build 이지만
-                # 실제 데이터는 jenkins_home 볼륨의 /workspace/team01_build 에 있습니다.
-                
-                RELATIVE_PATH=$(pwd | sed 's|/var/jenkins_home/||')
+                withCredentials([file(credentialsId: 'auth-root-json', variable: 'AUTH_JSON')]) {
+                    sh '''
+                    # 1. 현재 워크스페이스의 상대 경로를 추출합니다.
+                    # 컨테이너 안에서는 /var/jenkins_home/workspace/team01_build 이지만
+                    # 실제 데이터는 jenkins_home 볼륨의 /workspace/team01_build 에 있습니다.
+                    
+                    RELATIVE_PATH=$(pwd | sed 's|/var/jenkins_home/||')
 
-                docker run --rm \
-                -u root \
-                -v jenkins_home:/var/jenkins_home \
-                -w /var/jenkins_home/${RELATIVE_PATH} \
-                python:3.12-slim bash -c "
-                echo '--- [컨테이너 내부 소스 재확인] ---' && ls -F && \
-                
-                apt-get update && apt-get install -y xvfb libx11-6 libxcomposite1 libasound2 && \
-                pip install --upgrade pip && \
-                pip install pytest allure-pytest pyautogui python3-Xlib requests && \
-                
-                xvfb-run --server-args='-screen 0 1024x768x24' \
-                pytest api_automation/tests --alluredir=allure-results || true
-                "
-                '''
+                    docker run --rm \
+                    -u root \
+                    -v jenkins_home:/var/jenkins_home \
+                    -w /var/jenkins_home/${RELATIVE_PATH} \
+                    python:3.12-slim bash -c "
+                    echo '--- [컨테이너 내부 소스 재확인] ---' && ls -F && \
+                    
+                    apt-get update && apt-get install -y xvfb libx11-6 libxcomposite1 libasound2 && \
+                    pip install --upgrade pip && \
+                    pip install pytest allure-pytest pyautogui python3-Xlib requests && \
+                    
+                    xvfb-run --server-args='-screen 0 1024x768x24' \
+                    pytest api_automation/tests --alluredir=allure-results || true
+                    "
+                    '''
+                }
             }
         }
 
