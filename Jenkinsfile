@@ -15,11 +15,14 @@ pipeline {
 
         stage('Checkout') {
             steps {
+                // 1. 소스코드 다운로드
                 git(
                     url: 'https://kdt-gitlab.elice.io/qa_track/class_03/qa3_final_project/team_01/qa3-final-team01.git',
                     branch: 'dev',
                     credentialsId: 'git-push-token'
                 )
+                // 2. 소스가 진짜 있는지 확인 (여기서 안 보이면 Checkout 문제)
+                sh "echo '--- [호스트측 소스 확인] ---' && ls -F"
             }
         }
 
@@ -32,22 +35,20 @@ pipeline {
                 -v ${WORKSPACE}:/app \
                 -w /app \
                 python:3.12-slim bash -c "
-                # 1. 일단 뭐가 어디 있는지 다 보여줘 (디버깅)
-                echo '--- [현재 위치 확인] ---' && pwd && \
-                echo '--- [전체 파일 목록 확인] ---' && ls -F && \
+                echo '--- [컨테이너 내부 소스 확인] ---' && ls -F && \
                 
-                # 2. 만약 api_automation 폴더가 보인다면 그 안을 확인
-                echo '--- [api_automation 내부 확인] ---' && \
-                ls -R | grep -A 5 'api_automation' || echo 'api_automation 폴더 없음' && \
-                
-                # 3. 환경 구축
+                # 소스 코드가 없으면 중단
+                if [ ! -d 'api_automation' ]; then
+                    echo '❌ 에러: api_automation 폴더를 찾을 수 없습니다!'
+                    exit 1
+                fi
+
                 apt-get update && apt-get install -y xvfb libx11-6 libxcomposite1 libasound2 && \
                 pip install --upgrade pip && \
                 pip install pytest allure-pytest pyautogui python3-Xlib requests && \
                 
-                # 4. 유연하게 실행 (폴더를 못 찾을 경우를 대비해 루트에서 검색 실행)
                 xvfb-run --server-args='-screen 0 1024x768x24' \
-                pytest . --alluredir=allure-results || true
+                pytest api_automation/tests --alluredir=allure-results || true
                 "
                 '''
             }
