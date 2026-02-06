@@ -1,32 +1,48 @@
-# tests/test_course.py
+'''
+파일명 : test_course.py
+작성자 : 이원기 
+대분류 : 
+내용 : 학습과목 관련 API pytest
+상수 : 
+    CLASSROOM_ID = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
+    COURSE_ID = 768575
+'''
+
 import pytest
 from utils.api_client import ApiClient
 from apis.course_api import CourseApi
+import allure
 
-CLASSROOM_ID = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
-COURSE_ID = 768575
+
 
 @pytest.fixture
 def course_api(api_client):
     return CourseApi(api_client)
 
+@allure.feature("학습과목 API")
+class TestCourseFlow:
+    CLASSROOM_ID = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
+    COURSE_ID = 768575
 
-# 학습과목 조회
-def test_get_classroom_courses_success(course_api):
-    response = course_api.get_classroom_courses(CLASSROOM_ID, skip=0, count=20)
-    assert response.status_code == 200
-    
-
-# 클래스 정보 조회
-def test_get_course_by_id_success(course_api):
-    response = course_api.get_course_by_id(COURSE_ID)
-    assert response.status_code == 200
-    
+    # 학습과목 조회
+    @allure.story("학습과목 조회")
+    def test_get_classroom_courses_success(self, course_api):
+        response = course_api.get_classroom_courses(self.CLASSROOM_ID, skip=0, count=20)
+        assert response.status_code == 200
         
-# 엘리스 과목 조회
-def test_get_elice_course_by_id(course_api):
-    response = course_api.get_elice_course_by_id(COURSE_ID)
-    assert response.status_code == 200
+
+    # 클래스 정보 조회
+    @allure.story("클래스 정보 조회")
+    def test_get_course_by_id_success(self, course_api):
+        response = course_api.get_course_by_id(self.COURSE_ID)
+        assert response.status_code == 200
+        
+            
+    # 엘리스 과목 조회
+    @allure.story("엘리스 과목 조회")
+    def test_get_elice_course_by_id(self, course_api):
+        response = course_api.get_elice_course_by_id(self.COURSE_ID)
+        assert response.status_code == 200
     
     
 # # 재응시 POST
