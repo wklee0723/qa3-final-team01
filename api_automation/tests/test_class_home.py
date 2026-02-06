@@ -3,7 +3,12 @@
 작성자: 박예진
 작성일: 26/2/4
 대분류: 클래스 홈 페이지
-목적: 사용자 이름 & 학습 진행률 받아오는 API 테스트 진행
+목적: 
+- 사용자 이름 & 학습 진행률 받아오는 API 테스트 (정상)
+- 잘못된 student ID로 들어가는 케이스 (예외)
+- 잘못된 classroom_id로 들어가는 케이스 (예외)
+- 클래스 홈에서 전체 일정을 불러오기 (정상)
+
 """
 
 
@@ -18,7 +23,7 @@ def student_api(api_client):
 
 
 
-# ======= 사용자 이름 & 학습 진행률 받아오는 정상 케이스 =========
+# ======= 사용자 이름 & 학습 진행률 받아오는 케이스 (정상) =========
 
 
 def test_get_name_and_learning_progress(student_api):
@@ -28,7 +33,7 @@ def test_get_name_and_learning_progress(student_api):
         classroom_id = ClassHomeConstant.classroom_id
     )
 
-    assert response.status_code == 200
+    assert response.status_code == 200, "상태 코드가 200가 아님, 실제값: {response.status_code}"
 
     data = response.json()
 
@@ -48,10 +53,44 @@ def test_get_name_and_learning_progress(student_api):
     assert 0 <= progress <= 100, "'learning_progress' 올바르지 않은 범위"
 
 
-# ======= 클래스 홈에서 전체 일정을 불러오기 =========
+# ======= 잘못된 student ID로 들어가는 케이스 (예외)  =========
+
+
+def test_get_name_and_learning_progress_invalid_id(student_api):
+
+    response = student_api.get_name_and_learning_progress(
+        student_id = ClassHomeConstant.invalid_student_id,
+        classroom_id = ClassHomeConstant.classroom_id
+    )
+
+    data = response.json()
+
+    assert response.status_code == 409, "상태 코드가 409가 아님, 실제값: {response.status_code}"
+    assert data["code"] == "model_not_found" # DB에 데이터가 없음
+    # Student 데이터 중에서 account_id가 잘못돼서 생기는 409 오류인지 확인
+    assert data["detail"].get("Student") == ["account_id"]
+
+# ======= 잘못된 classroom_id로 들어가는 케이스 (예외)  =========
+
+def test_get_name_and_learning_progress_classroom_id(student_api):
+
+    response = student_api.get_name_and_learning_progress(
+        student_id = ClassHomeConstant.student_id,
+        classroom_id = ClassHomeConstant.invalid_classroom_id
+    )
+
+    data = response.json()
+
+    assert response.status_code == 409, "상태 코드가 409가 아님, 실제값: {response.status_code}"
+    assert data["code"] == "model_not_found" # DB에 데이터가 없음
+    # Classroom 데이터 중에서 classroom_id가 잘못돼서 생기는 409 오류인지 확인
+    assert data["detail"].get("Classroom") == ["classroom_id"]
+
+
+
+# ======= 클래스 홈에서 전체 일정을 불러오기 (정상) =========
 
 def test_get_all_schedules(student_api):
-    # {{classroom_url}}/schedule?classroom_id=a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&dt_start_ge=2026-01-17T15%3A00%3A00.000Z&dt_start_le=2026-03-14T14%3A59%3A59.999Z&count=40
     
     # 필수 파라미터
     response = student_api.get_all_schedules(
@@ -61,7 +100,7 @@ def test_get_all_schedules(student_api):
         count = 40
     )
 
-    assert response.status_code == 200
+    assert response.status_code == 200, "상태 코드가 200가 아님, 실제값: {response.status_code}"
 
     data = response.json()
 
