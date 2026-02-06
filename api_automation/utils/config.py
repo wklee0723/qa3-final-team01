@@ -43,6 +43,7 @@ __all__ = [
     "PROJECT_ROOT",
     "USER",
     "AUTH_TOKEN"
+    "COMMON_HEADERS", "BoardConstant", "ORG_NAME"  # 유코치님 코드리뷰 피드백 반영(김나라)
 ]
 
 print(f"[DEBUG] USER = {USER}")
@@ -89,3 +90,13 @@ class ClassHomeConstant :
     dt_start_ge = "2026-01-17T15:00:00.000Z",
     dt_start_le = "2026-03-14T14:59:59.999Z",
 
+
+# ===== 게시판 (김나라) =====
+class BoardConstant:
+    classroom_id = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
+    article_id = "67214"  # 기존 테스트 코드에서 사용하던 ID
+    comment_id = "38126"  # 기존 테스트 코드에서 사용하던 ID
+    
+    #유코치님 코드리뷰 피드백 반영한 네거티브 테스트용 데이터
+    invalid_article_id = "0" 
+    non_existent_id = "99999999"
