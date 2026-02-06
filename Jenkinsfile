@@ -26,17 +26,19 @@ pipeline {
 
         stage('Run Test in Docker') {
             steps {
-                // 1. 'auth-root-json'이라는 ID로 저장된 credential을 'AUTH_JSON'이라는 변수(경로)로 가져옵니다.
                 withCredentials([file(credentialsId: 'auth-root-json', variable: 'AUTH_JSON')]) {
                     sh '''
+                    # 1. 기존에 root 권한으로 생성되어 꼬인 폴더가 있다면 강제로 삭제
+                    # (일반 rm -rf로 안될 경우를 대비해 도커를 활용해 삭제합니다)
+                    docker run --rm -v $(pwd):/work -w /work busybox rm -rf secrets/auth_root.json
+                    
                     RELATIVE_PATH=$(pwd | sed 's|/var/jenkins_home/||')
-
-                    # 파일을 복사할 폴더 생성
+                    
+                    # 2. 폴더 다시 만들고 파일 복사
                     mkdir -p secrets
-
-                    # 2. 젠킨스 금고에 있는 파일을 프로젝트 내부의 secrets/ 폴더로 복사
                     cp $AUTH_JSON secrets/auth_root.json
 
+                    # 3. 테스트 실행
                     docker run --rm \
                     -u root \
                     -e PYTHONDONTWRITEBYTECODE=1 \
@@ -44,14 +46,13 @@ pipeline {
                     -w /var/jenkins_home/${RELATIVE_PATH} \
                     python:3.12 bash -c "
                     apt-get update && apt-get install -y xvfb libx11-6 libxext6 libxtst6
-                    
-                    # 3. 라이브러리 설치 및 테스트 실행
                     pip install --no-cache-dir pytest allure-pytest pyautogui python3-Xlib requests
+                    
                     xvfb-run --server-args='-screen 0 1024x768x24' \
                     python3 -m pytest api_automation/tests --alluredir=allure-results || true
-
-                    # [추가] 생성된 파일들의 권한을 젠킨스 유저(1000)에게 돌려줌
-                    chown -R 1000:1000 allure-results
+                    
+                    # [중요] 다음 빌드와 Allure 리포트를 위해 권한을 젠킨스 유저(1000)로 변경
+                    chown -R 1000:1000 allure-results secrets
                     "
                     '''
                 }
