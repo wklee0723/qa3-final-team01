@@ -83,7 +83,6 @@ class TestExamFlow:
     # 종료
     @allure.story("시험 응시 시나리오")
     @allure.title("5. 시험 종료")
-    @allure.story("")
     def test_post_stop(self, exam_api):
         response = exam_api.post_exam_stop(self.lecture_id)
         status = response.json().get("_result", {}).get("status")

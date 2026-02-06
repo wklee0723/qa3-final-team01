@@ -26,21 +26,21 @@ class TestCourseFlow:
 
     # 학습과목 조회
     @allure.story("학습과목 조회")
-    def test_get_classroom_courses_success(self,course_api):
+    def test_get_classroom_courses_success(self, course_api):
         response = course_api.get_classroom_courses(self.CLASSROOM_ID, skip=0, count=20)
         assert response.status_code == 200
         
 
     # 클래스 정보 조회
     @allure.story("클래스 정보 조회")
-    def test_get_course_by_id_success(self,course_api):
+    def test_get_course_by_id_success(self, course_api):
         response = course_api.get_course_by_id(self.COURSE_ID)
         assert response.status_code == 200
         
             
     # 엘리스 과목 조회
     @allure.story("엘리스 과목 조회")
-    def test_get_elice_course_by_id(self,course_api):
+    def test_get_elice_course_by_id(self, course_api):
         response = course_api.get_elice_course_by_id(self.COURSE_ID)
         assert response.status_code == 200
     
