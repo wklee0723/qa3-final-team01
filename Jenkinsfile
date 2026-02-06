@@ -49,6 +49,9 @@ pipeline {
                     pip install --no-cache-dir pytest allure-pytest pyautogui python3-Xlib requests
                     xvfb-run --server-args='-screen 0 1024x768x24' \
                     python3 -m pytest api_automation/tests --alluredir=allure-results || true
+
+                    # [추가] 생성된 파일들의 권한을 젠킨스 유저(1000)에게 돌려줌
+                    chown -R 1000:1000 allure-results
                     "
                     '''
                 }
