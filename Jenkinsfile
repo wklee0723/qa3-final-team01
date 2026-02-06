@@ -35,22 +35,22 @@ pipeline {
                 sh '''
                 RELATIVE_PATH=$(pwd | sed 's|/var/jenkins_home/||')
 
-                # -e PYTHONDONTWRITEBYTECODE=1 추가하여 root 소유의 캐시 생성을 원천 차단
+                # 1. -u 옵션을 현재 젠킨스 유저 권한으로 설정하여 root 파일 생성을 방지
+                # 2. -e PYTHONDONTWRITEBYTECODE=1로 파이썬 캐시 생성 차단
                 docker run --rm \
-                -u root \
+                -u $(id -u):$(id -g) \
                 -e PYTHONDONTWRITEBYTECODE=1 \
                 -v jenkins_home:/var/jenkins_home \
                 -w /var/jenkins_home/${RELATIVE_PATH} \
                 python:3.12-slim bash -c "
-                apt-get update && apt-get install -y xvfb libx11-6 libxcomposite1 libasound2 && \
-                pip install --upgrade pip && \
-                pip install pytest allure-pytest pyautogui python3-Xlib requests && \
+                pip install --user --upgrade pip && \
+                pip install --user pytest allure-pytest pyautogui python3-Xlib requests && \
                 
                 # 실행 전 파일 체크
                 ls -F api_automation/utils/ || echo 'Directory not found'
 
                 xvfb-run --server-args='-screen 0 1024x768x24' \
-                pytest api_automation/tests --alluredir=allure-results || true
+                python3 -m pytest api_automation/tests --alluredir=allure-results || true
                 "
                 '''
             }
