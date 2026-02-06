@@ -1,5 +1,6 @@
 import pytest
 from utils.api_client import ApiClient
+from api_automation.utils.config import COMMON_HEADERS  ##유승수코치님 피드백 반영
 
 @pytest.fixture(scope="session")
 def api_client():
@@ -33,36 +34,27 @@ def dashboard_api(api_client):
 
 
 
+#===== 김나라 ======
 
-
-#===== 김나라 2026.02.05 ======
-# 파일 최상단 import문에 아래 내용이 없다면 추가해 주세요.
-from api_automation.apis.board_api import BoardApi
+import pytest
+# 유코치님 피드백 반영 - 절대 경로 임포트 방식
 from api_automation.apis.board_actions_api import BoardActionsApi
 
-
-# 동적 headers(COMMON_HEADERS)를 사용하게 연결만 해줍니다.
-@pytest.fixture(scope="session")
-def headers():
-    """
-    기존 하드코딩 토큰 대신 config.py의 동적 토큰을 참조하여 
-    CI/CD 환경에서도 끊기지 않게 합니다.
-    """
-    return COMMON_HEADERS
-
-# [사용자 추가 영역] 게시판 테스트용 Fixture
-@pytest.fixture(scope="session")
-def board_api(api_client):
-    """게시판 조회 API"""
-    return BoardApi(api_client)
-
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="function")
 def board_actions_api(api_client):
-    """게시판 액션(생성/수정/삭제) API"""
+    """
+    게시판 액션 API 객체를 생성하여 테스트 함수에 주입하는 피스처.
+    api_client는 기존 시스템에서 제공하는 공통 API 클라이언트 세션을 사용합니다.
+    """
+    # BoardActionsApi 클래스를 인스턴스화하여 반환
     return BoardActionsApi(api_client)
 
-### CI/CD 에 필요한지 확인 필요
-#import pytest
-#from api_automation.utils.api_client import ApiClient # 경로를 api_automation 포함으로 통일
-#from api_automation.utils.config import COMMON_HEADERS # 이 줄이 반드시 있어야 합니다!
-
+@pytest.fixture(scope="session", autouse=True)
+def setup_test_environment():
+    """
+    테스트 시작 전 환경 설정이나 로그 출력을 위한 세션 범위 피스처입니다.
+    유코치님 가이드에 따라 테스트 시작 시점에 사용자 정보를 확인합니다.
+    """
+    print("\n[INFO] 게시판 API 자동화 테스트를 시작합니다. (작성자: NARA)")
+    yield
+    print("\n[INFO] 모든 테스트가 완료되었습니다.")
