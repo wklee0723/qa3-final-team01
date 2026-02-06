@@ -40,6 +40,7 @@ pipeline {
                     -v ${AUTH_JSON}:/tmp/auth_root.json \
                     -w /var/jenkins_home/${RELATIVE_PATH} \
                     python:3.12 bash -c "
+                        rm -rf allure-results
                         mkdir -p secrets
                         cp /tmp/auth_root.json secrets/auth_root.json
                         
