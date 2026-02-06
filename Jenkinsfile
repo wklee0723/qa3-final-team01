@@ -30,19 +30,19 @@ pipeline {
         stage('Run Test in Docker') {
             steps {
                 sh '''
+                # 1. 현재 워크스페이스의 상대 경로를 추출합니다.
+                # 컨테이너 안에서는 /var/jenkins_home/workspace/team01_build 이지만
+                # 실제 데이터는 jenkins_home 볼륨의 /workspace/team01_build 에 있습니다.
+                
+                RELATIVE_PATH=$(pwd | sed 's|/var/jenkins_home/||')
+
                 docker run --rm \
                 -u root \
-                -v ${WORKSPACE}:/app \
-                -w /app \
+                -v jenkins_home:/var/jenkins_home \
+                -w /var/jenkins_home/${RELATIVE_PATH} \
                 python:3.12-slim bash -c "
-                echo '--- [컨테이너 내부 소스 확인] ---' && ls -F && \
+                echo '--- [컨테이너 내부 소스 재확인] ---' && ls -F && \
                 
-                # 소스 코드가 없으면 중단
-                if [ ! -d 'api_automation' ]; then
-                    echo '❌ 에러: api_automation 폴더를 찾을 수 없습니다!'
-                    exit 1
-                fi
-
                 apt-get update && apt-get install -y xvfb libx11-6 libxcomposite1 libasound2 && \
                 pip install --upgrade pip && \
                 pip install pytest allure-pytest pyautogui python3-Xlib requests && \
