@@ -1,6 +1,12 @@
 pipeline {
     // 1. Docker 에이전트 대신 any를 사용합니다 (호스트의 Docker CLI 활용)
-    agent any
+    agent {
+        node {
+            label 'master'
+            // [중요] 기존의 꼬인 워크스페이스를 버리고 '완전히 새로운 경로'를 강제 지정합니다.
+            customWorkspace "/var/jenkins_home/workspace/team01_build_new"
+        }
+    }
 
     environment {
         PYTHON_ENV = "venv"
@@ -15,7 +21,7 @@ pipeline {
                     branch: 'dev',
                     credentialsId: 'git-push-token'
                 )
-                // 2. 소스가 진짜 있는지 확인 (여기서 안 보이면 Checkout 문제)
+                // 2. 소스가 진짜 있는지 확인
                 sh "echo '--- [호스트측 소스 확인] ---' && ls -F"
             }
         }
