@@ -43,6 +43,7 @@ __all__ = [
     "PROJECT_ROOT",
     "USER",
     "AUTH_TOKEN"
+    "COMMON_HEADERS", "BoardConstant", "ORG_NAME"  # 유승수 코치님 코드리뷰 피드백 반영(김나라)
 ]
 
 print(f"[DEBUG] USER = {USER}")
@@ -82,24 +83,6 @@ CLASSROOM_ID = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
 STUDENT_ID = "8867256"
 
 
-<<<<<<< HEAD
-# 김나라 2026.02.05
-# ... (기존 팀원들의 코드: PROJECT_ROOT, IS_CI, USER, AUTH_TOKEN 결정 로직 유지) ...
-
-# ===== [추가] 팀 통합 CI/CD를 위한 Fallback 로직 =====
-# 만약 기존 로직에서 AUTH_TOKEN을 못 찾았거나, 
-# 다른 팀원이 공통 변수(ELICE_AUTH_TOKEN)를 사용할 경우를 대비합니다.
-if IS_CI and not os.getenv("ELICE_AUTH_TOKEN_WKLEE"):
-    COMMON_CI_TOKEN = os.getenv("ELICE_AUTH_TOKEN")
-    if COMMON_CI_TOKEN:
-        AUTH_TOKEN = COMMON_CI_TOKEN
-        # 헤더의 authorization 값도 새 토큰으로 갱신
-        COMMON_HEADERS["authorization"] = f"Bearer {AUTH_TOKEN}"
-
-# 누가 실행했는지 Allure 리포트나 로그에서 확인하기 위함
-if IS_CI:
-    USER = os.getenv("GITLAB_USER_LOGIN", USER)
-=======
 # ===== 클래스 홈 (박예진) =====
 class ClassHomeConstant :
     student_id = 8867150
@@ -107,4 +90,13 @@ class ClassHomeConstant :
     dt_start_ge = "2026-01-17T15:00:00.000Z",
     dt_start_le = "2026-03-14T14:59:59.999Z",
 
->>>>>>> dev
+
+# ===== 게시판 (김나라) =====
+class BoardConstant:
+    classroom_id = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
+    article_id = "67214"  # 기존 테스트 코드에서 사용하던 ID
+    comment_id = "38126"  # 기존 테스트 코드에서 사용하던 ID
+    
+    #유승수 코치님 코드리뷰 피드백 반영한 네거티브 테스트용 데이터
+    invalid_article_id = "0" 
+    non_existent_id = "99999999"

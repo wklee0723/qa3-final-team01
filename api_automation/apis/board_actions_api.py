@@ -1,14 +1,14 @@
-#파일명: board_actions_00.py
-#작성자: 김나라
-#작성일: 26/2/5
-#대분류: 게시판 메뉴
-#목적: 게시판 사용자 액션(게시글 CUD, 댓글 CRUD, 좋아요/ 좋아요 취소 , 정상/엣지) API 테스트 코드
+"""
+파일명: board_actions_00.py
+작성자: 김나라
+작성일: 2026-02-06
+대분류: 게시판 메뉴
+목적: 게시판 사용자 액션(게시글 CUD, 댓글 CRUD, 좋아요 등) API 클래스
+"""
 
-
-
-
-from api_automation.utils.config import BASE_REST_URL, ORG_NAME
 import time
+# 유승수 코치님 코드리뷰 피드백 반영 - 절대 경로 임포트 및 유코치님이 선호하는 상수 활용
+from api_automation.utils.config import BASE_REST_URL, ORG_NAME, BoardConstant
 
 class BoardActionsApi:
     def __init__(self, api_client):
@@ -19,10 +19,14 @@ class BoardActionsApi:
         url = f"{BASE_REST_URL}/org/{ORG_NAME}/board/article/edit/"
         return self.client.session.post(url, data=payload)
 
-    def create_test_article(self, classroom_id="a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"):
-        """삭제 테스트 등을 위해 즉석에서 게시글을 생성하고 응답 객체를 반환"""
+    def create_test_article(self, classroom_id=None):
+        """삭제 테스트 등을 위해 즉석에서 게시글을 생성"""
+        # 하드코딩된 ID 대신 config의 값을 기본값으로 사용 (유승수 코치님 코드리뷰 피드백 반영)
+        if classroom_id is None:
+            classroom_id = BoardConstant.classroom_id
+            
         payload = {
-            "title": f"삭제테스트_{int(time.time())}",
+            "title": f"NARA_삭제테스트_{int(time.time())}",
             "content": "자동화 테스트용 게시글입니다.",
             "is_secret": "false",
             "classroom_id": classroom_id
@@ -45,8 +49,8 @@ class BoardActionsApi:
         return self.client.session.post(url, data=payload)
 
     def create_test_comment(self, article_id):
-        """삭제 테스트 등을 위해 즉석에서 댓글을 생성하고 응답 객체를 반환"""
-        payload = {"board_article_id": article_id, "content": "삭제용 테스트 댓글"}
+        """삭제 테스트 등을 위해 즉석에서 댓글을 생성"""
+        payload = {"board_article_id": article_id, "content": "나나_삭제용 테스트 댓글"}
         return self.edit_comment(payload)
 
     def add_comment_like(self, article_id, comment_id):
