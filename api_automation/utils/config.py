@@ -97,6 +97,6 @@ class BoardConstant:
     article_id = "67214"  # 기존 테스트 코드에서 사용하던 ID
     comment_id = "38126"  # 기존 테스트 코드에서 사용하던 ID
     
-    #유승수 코치님 코드리뷰 피드백 반영한 네거티브 테스트용 데이터
+    #유코치님 코드리뷰 피드백 반영한 네거티브 테스트용 데이터
     invalid_article_id = "0" 
     non_existent_id = "99999999"
