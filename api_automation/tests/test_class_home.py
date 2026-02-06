@@ -9,8 +9,7 @@
 
 import pytest
 from apis.class_home_api import ClassHomeAPI
-
-STUDENT_ID = 8867150
+from utils.config import ClassHomeConstant
 
 
 @pytest.fixture
@@ -24,11 +23,9 @@ def student_api(api_client):
 
 def test_get_name_and_learning_progress(student_api):
 
-    classroom_id = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
-
     response = student_api.get_name_and_learning_progress(
-        student_id = STUDENT_ID,
-        classroom_id = classroom_id
+        student_id = ClassHomeConstant.student_id,
+        classroom_id = ClassHomeConstant.classroom_id
     )
 
     assert response.status_code == 200
@@ -55,13 +52,12 @@ def test_get_name_and_learning_progress(student_api):
 
 def test_get_all_schedules(student_api):
     # {{classroom_url}}/schedule?classroom_id=a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc&dt_start_ge=2026-01-17T15%3A00%3A00.000Z&dt_start_le=2026-03-14T14%3A59%3A59.999Z&count=40
-
-    classroom_id = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
+    
     # 필수 파라미터
     response = student_api.get_all_schedules(
-        classroom_id = classroom_id,
-        dt_start_ge = "2026-01-17T15:00:00.000Z",
-        dt_start_le = "2026-03-14T14:59:59.999Z",
+        classroom_id = ClassHomeConstant.classroom_id,
+        dt_start_ge = ClassHomeConstant.dt_start_ge,
+        dt_start_le = ClassHomeConstant.dt_start_le,
         count = 40
     )
 
