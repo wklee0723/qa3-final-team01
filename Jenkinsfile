@@ -27,15 +27,26 @@ pipeline {
         stage('Run Test in Docker') {
             steps {
                 sh '''
+                RELATIVE_PATH=$(pwd | sed 's|/var/jenkins_home/||')
+
+                # 1. 이미지: python 공식 이미지 사용 (절대 안 깨짐)
+                # 2. 권한: -u root로 변경 (패키지 설치 가능하게)
                 docker run --rm \
                 -u root \
                 -e PYTHONDONTWRITEBYTECODE=1 \
                 -v jenkins_home:/var/jenkins_home \
                 -w /var/jenkins_home/${RELATIVE_PATH} \
                 python:3.12 bash -c "
+                
+                # 3. GUI 필수 라이브러리 설치 (이게 없으면 pyautogui 실패함)
                 apt-get update && apt-get install -y xvfb libx11-6 libxext6 libxtst6
+
+                # 4. 파이썬 라이브러리 설치
                 pip install --no-cache-dir pytest allure-pytest pyautogui python3-Xlib requests
-                xvfb-run --server-args='-screen 0 1024x768x24' python3 -m pytest api_automation/tests --alluredir=allure-results || true
+
+                # 5. 테스트 실행
+                xvfb-run --server-args='-screen 0 1024x768x24' \
+                python3 -m pytest api_automation/tests --alluredir=allure-results || true
                 "
                 '''
             }
