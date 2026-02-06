@@ -1,3 +1,10 @@
+"""
+파일명: class_home_api.py
+작성자: 박예진
+작성일: 26/2/4
+대분류: 클래스 홈 페이지에 필요한 API
+"""
+
 from utils.api_client import ApiClient
 from utils.config import BASE_DASHBOARD_URL, BASE_CLASSROOM_URL
 
