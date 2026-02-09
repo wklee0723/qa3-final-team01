@@ -1,3 +1,12 @@
+"""
+파일명: test_classlist.py
+작성자: 김성호
+작성일: 26/2/9
+대분류: 클래스 홈 페이지
+목적: 
+- 학습현황 모든 목록 가져오기
+- 학습현황 1~4페이지에 보이는 각 5개 요소 가져오기
+"""
 import pytest
 from apis.classlist_api import ClassList
 from utils.config import CLASSROOM_ID

@@ -1,3 +1,10 @@
+"""
+파일명: classlist_api.py
+작성자: 김성호
+작성일: 26/2/9
+대분류: 클래스 홈 페이지
+목적: 학습현황 API
+"""
 from utils.api_client import ApiClient
 from utils.config import BASE_DASHBOARD_URL
 
