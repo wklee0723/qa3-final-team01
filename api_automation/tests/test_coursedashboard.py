@@ -13,7 +13,7 @@
 import time
 import allure
 import pytest
-from utils.config import CLASSROOM_ID, STUDENT_ID
+from utils.config import CLASSROOM_ID, STUDENT_ID, INVALID_CLASSROOM_ID, INVALID_STUDENT_ID
 
     
 # =================== 과목 > 강의 목록 조회 테스트 ====================
@@ -108,7 +108,7 @@ class TestGetCourseLectures:
         네거티브 케이스: 존재하지 않는 classroom_id
         """
         response = dashboard_api.get_course_lectures(
-            classroom_id=999999999,
+            classroom_id=INVALID_CLASSROOM_ID,
             filter_title="%%",
             skip=0,
             count=40
@@ -247,7 +247,7 @@ class TestGetStudentInfo:
         네거티브 케이스: 존재하지 않는 student_id
         """
         response = dashboard_api.get_student_info(
-            student_id=999999999,
+            student_id=INVALID_STUDENT_ID,
             classroom_id=CLASSROOM_ID
         )
         
@@ -262,7 +262,7 @@ class TestGetStudentInfo:
         """
         response = dashboard_api.get_student_info(
             student_id=STUDENT_ID,
-            classroom_id="00000000-0000-0000-0000-000000000000"
+            classroom_id=INVALID_CLASSROOM_ID
         )
         
         assert response.status_code in [400, 404, 422], f"예상: 400/404/422, 실제: {response.status_code}"
@@ -274,7 +274,7 @@ class TestGetStudentInfo:
         네거티브 케이스: 학생과 클래스룸이 연결되지 않음
         """
         response = dashboard_api.get_student_info(
-            student_id=888888888,
+            student_id=INVALID_STUDENT_ID,
             classroom_id=CLASSROOM_ID
         )
         
@@ -392,11 +392,11 @@ class TestGetCourseProgressList:
         
     
     @allure.title("존재하지 않는 student_id 처리")
-    @allure.severity(allure.severity_level.CRITICAL)
+    @allure.severity(allure.severity_level.NORMAL)
     def test_get_course_progress_list_invalid_student_id(self, dashboard_api):
         """네거티브 케이스: 존재하지 않는 student_id"""
         response = dashboard_api.get_course_progress_list(
-            student_id=999999999,
+            student_id=INVALID_STUDENT_ID,
             classroom_id=CLASSROOM_ID,
             offset=0,
             count=5
