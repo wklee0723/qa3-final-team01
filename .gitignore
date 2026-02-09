@@ -12,4 +12,7 @@ __pycache__/
 # load_test
 load_test/
 
+#allure
+allure-results/
+
 .vscode
