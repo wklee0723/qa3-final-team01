@@ -11,30 +11,22 @@
 
 """
 
-
 import pytest
 from apis.class_home_api import ClassHomeAPI
 from utils.config import ClassHomeConstant
-
 
 @pytest.fixture
 def student_api(api_client):
     return ClassHomeAPI(api_client)
 
-
-
 # ======= 사용자 이름 & 학습 진행률 받아오는 케이스 (정상) =========
-
-
 def test_get_name_and_learning_progress(student_api):
-
     response = student_api.get_name_and_learning_progress(
         student_id = ClassHomeConstant.student_id,
         classroom_id = ClassHomeConstant.classroom_id
     )
 
-    assert response.status_code == 200, "상태 코드가 200가 아님, 실제값: {response.status_code}"
-
+    assert response.status_code == 200, f"상태 코드가 200이 아님, 실제값: {response.status_code}"
     data = response.json()
 
     # 필수필드 확인
@@ -54,56 +46,46 @@ def test_get_name_and_learning_progress(student_api):
 
 
 # ======= 잘못된 student ID로 들어가는 케이스 (예외)  =========
-
-
 def test_get_name_and_learning_progress_invalid_id(student_api):
-
     response = student_api.get_name_and_learning_progress(
         student_id = ClassHomeConstant.invalid_student_id,
         classroom_id = ClassHomeConstant.classroom_id
     )
 
     data = response.json()
-
-    assert response.status_code == 409, "상태 코드가 409가 아님, 실제값: {response.status_code}"
+    assert response.status_code == 409, f"상태 코드가 409가 아님, 실제값: {response.status_code}"
     assert data["code"] == "model_not_found" # DB에 데이터가 없음
     # Student 데이터 중에서 account_id가 잘못돼서 생기는 409 오류인지 확인
     assert data["detail"].get("Student") == ["account_id"]
 
 # ======= 잘못된 classroom_id로 들어가는 케이스 (예외)  =========
-
 def test_get_name_and_learning_progress_classroom_id(student_api):
-
     response = student_api.get_name_and_learning_progress(
         student_id = ClassHomeConstant.student_id,
         classroom_id = ClassHomeConstant.invalid_classroom_id
     )
 
     data = response.json()
-
-    assert response.status_code == 409, "상태 코드가 409가 아님, 실제값: {response.status_code}"
+    assert response.status_code == 409, f"상태 코드가 409가 아님, 실제값: {response.status_code}"
     assert data["code"] == "model_not_found" # DB에 데이터가 없음
     # Classroom 데이터 중에서 classroom_id가 잘못돼서 생기는 409 오류인지 확인
     assert data["detail"].get("Classroom") == ["classroom_id"]
 
 
 
-# ======= 클래스 홈에서 전체 일정을 불러오기 (정상) =========
+# ======= 클래스 홈에서 2월 5일 일정(count:10) / 전체 일정(count:40)을 불러오기 (정상) =========
+@pytest.mark.parametrize("count_value", [10, 40])
 
-def test_get_all_schedules(student_api):
-    
-    # 필수 파라미터
+def test_get_schedules_by_count(student_api, count_value):
     response = student_api.get_all_schedules(
         classroom_id = ClassHomeConstant.classroom_id,
         dt_start_ge = ClassHomeConstant.dt_start_ge,
         dt_start_le = ClassHomeConstant.dt_start_le,
-        count = 40
+        count = count_value
     )
 
-    assert response.status_code == 200, "상태 코드가 200가 아님, 실제값: {response.status_code}"
-
+    assert response.status_code == 200, f"상태 코드가 200가 아님, 실제값: {response.status_code}"
     data = response.json()
-
     assert len(data) > 0, "일정 데이터가 없음"
 
     # 응답데이터가 리스트 안에 딕셔너리가 있기 때문에, 임의로 0번째 데이터를 꺼내서 검증 
@@ -121,12 +103,31 @@ def test_get_all_schedules(student_api):
     assert isinstance(first_schedule["summary"], str), "과목이름이 'str' 형태가 아님"
 
 
+# ======= 비정상 일정 갯수(count) 테스트 (예외) =========
 
+@pytest.mark.parametrize("count_value, expected_status", [
+    (0, 200), # count=0, 200처리되지만 빈배열 [] 
+    (-1, 409) # count=-1, 409 에러
+])
 
+def test_get_schedules_invalid_count(student_api, count_value, expected_status): 
+    response = student_api.get_all_schedules(
+        classroom_id = ClassHomeConstant.classroom_id,
+        dt_start_ge = ClassHomeConstant.dt_start_ge,
+        dt_start_le = ClassHomeConstant.dt_start_le,
+        count = count_value
+    )
 
+    assert response.status_code == expected_status, f"count {count_value} 요청 시 {expected_status}를 기대했으나 {response.status_code}가 옴"
 
+    if expected_status == 200:
+        data = response.json()
+        assert len(data) == 0, f"data가 빈 배열이 아님"
 
-
-
-
-
+    elif expected_status == 409:
+        data = response.json()
+        assert response.status_code == 409, f"상태 코드가 409가 아님, 실제값: {response.status_code}"
+        # 에러코드 확인
+        assert data.get("code") == "elice_calendar_unexpected_result"
+        # detail 내부의 상태값이 500(서버에러)인지 확인
+        assert data["detail"]["status_code"] == 500
