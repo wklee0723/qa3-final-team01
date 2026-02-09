@@ -14,6 +14,7 @@ class ClassList:
         "count": 40 
     }
         return self.client.session.get(url, params=params)
+    
     ##학습현황 1~4페이지 가져오기
     def classlist_get_each_page_imformation(self,classroom_id,offset,count):
 
