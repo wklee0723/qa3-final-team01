@@ -1,8 +1,17 @@
+"""
+파일명: test_schedule.py
+작성자: 김성호
+작성일: 260204
+대분류: 수업일정
+목적: 수업일정 페이지에서 일정관련 정보 get/특정 날짜의 수업일정 요소 가져오기/수업일정 페이지에서 실시간 강의실 1,2,3팀 참여하기
+"""
+
 import pytest
 # from utils.api_client import ApiClient
 from apis.schedule_api import SchedulesApi
+from utils.config import CLASSROOM_ID
 
-CLASSROOM_ID = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
+
 # LECTURE_ROOM_ID = 135107
 
 @pytest.fixture
