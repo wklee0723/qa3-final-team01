@@ -37,7 +37,7 @@ class TestBoard:
     # ---------------------------------------------------------
     # 💡 [03, 04번] 네거티브 테스트 (파라미터화 처리됨)
     # ---------------------------------------------------------
-    @allure.id("TC-BD-VIEW-03, 04")
+    @allure.id("TC-BD-VIEW-03, TC-BD-VIEW-04")
     @pytest.mark.parametrize("target_type, invalid_id, tc_id", [
         ("classroom", "invalid_id_123", "TC-BD-VIEW-03"),
         ("article", BoardConstant.non_existent_id, "TC-BD-VIEW-04")
