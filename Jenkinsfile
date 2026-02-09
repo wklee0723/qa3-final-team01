@@ -29,34 +29,42 @@ pipeline {
             steps {
                 withCredentials([file(credentialsId: 'auth-root-json', variable: 'AUTH_JSON')]) {
                     sh '''
-                    # 1. [핵심 수정] 도커 실행 전, 젠킨스 호스트에서 직접 기존 결과 폴더를 삭제
+                    # 1. Jenkins 호스트에서 secrets 초기화
+                    rm -rf secrets
+                    mkdir -p secrets
+
+                    # 2. 인증키 덮어쓰기
+                    cp -f ${AUTH_JSON} secrets/auth_root.json
+
+                    # 3. allure-results 초기화
                     rm -rf allure-results
                     mkdir -p allure-results
 
-                    # 2. 상대 경로 계산
+                    # 4. 상대 경로 계산
                     RELATIVE_PATH=$(pwd | sed 's|/var/jenkins_home/||')
 
-                    # 3. 도커 실행
+                    # 5. Docker 실행
                     docker run --rm \
-                    -u root \
-                    -v jenkins_home:/var/jenkins_home \
-                    -v ${AUTH_JSON}:/tmp/auth_root.json \
-                    -w /var/jenkins_home/${RELATIVE_PATH} \
-                    python:3.12 bash -c "
-                        # 컨테이너 안에서도 한 번 더 밀어주기 (선택사항이나 유지 추천)
-                        rm -rf allure-results
-                        
-                        mkdir -p secrets
-                        cp /tmp/auth_root.json secrets/auth_root.json
-                        
-                        apt-get update && apt-get install -y xvfb libx11-6 libxext6 libxtst6
-                        pip install --no-cache-dir pytest allure-pytest pyautogui python3-Xlib requests
-                        
-                        xvfb-run --server-args='-screen 0 1024x768x24' \
-                        python3 -m pytest api_automation/tests --alluredir=allure-results || true
-                        
-                        chmod -R 777 allure-results secrets
-                    "
+                        -u root \
+                        -v jenkins_home:/var/jenkins_home \
+                        -w /var/jenkins_home/${RELATIVE_PATH} \
+                        python:3.12 bash -c "
+                            # 컨테이너 내부에서도 secrets 폴더 초기화
+                            rm -rf secrets
+                            mkdir -p secrets
+                            cp -f /var/jenkins_home/${RELATIVE_PATH}/secrets/auth_root.json secrets/auth_root.json
+
+                            # 필요한 패키지 설치
+                            apt-get update && apt-get install -y xvfb libx11-6 libxext6 libxtst6
+                            pip install --no-cache-dir pytest allure-pytest pyautogui python3-Xlib requests
+
+                            # 테스트 실행
+                            xvfb-run --server-args='-screen 0 1024x768x24' \
+                            python3 -m pytest api_automation/tests --alluredir=allure-results || true
+
+                            # 권한 설정
+                            chmod -R 777 allure-results secrets
+                        "
                     '''
                 }
             }
