@@ -49,8 +49,8 @@ class ClassHomeAPI:
     def get_continue_learning(self,ts, material_quiz_id):
         url = f"{BASE_REST_URL}/org/qatrack/material_quiz/get/"
         params = {
-            "ts" : "ts",
-            "material_quiz_id" : "material_quiz_id"
+            "ts" : ts,
+            "material_quiz_id" : material_quiz_id
         }
         return self.client.session.get(url, params=params)
     
