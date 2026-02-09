@@ -36,6 +36,7 @@ class TestCourseFlow:
     )
     # 학습과목 조회
     @allure.story("학습과목 조회")
+    @allure.title("학습과목 조회 테스트 - {classroom_id} => {expected_status}")
     def test_get_classroom_courses_success(self, course_api, classroom_id, expected_status):
         response = course_api.get_classroom_courses(classroom_id, skip=0, count=20, )
         #print(response.json())
@@ -56,6 +57,7 @@ class TestCourseFlow:
     )
     # 클래스 정보 조회
     @allure.story("클래스 정보 조회")
+    @allure.title("클래스 정보 조회 테스트 - {course_id} => {expected_status}")
     def test_get_course_by_id_success(self, course_api, course_id, expected_status):
         response = course_api.get_course_by_id(course_id)
         print("클래스 정보 조회 REUSLT STATUS_CODE:::::", response.json().get("_result", {}).get("status_code"))
@@ -75,6 +77,7 @@ class TestCourseFlow:
     )     
     # 엘리스 과목 조회
     @allure.story("엘리스 과목 조회")
+    @allure.title("엘리스 과목 조회 테스트 - {course_id} => {expected_status}")
     def test_get_elice_course_by_id(self, course_api, course_id, expected_status):
         response = course_api.get_elice_course_by_id(course_id)
         print("엘리스 과목 조회 HTTP STATUS_CODE:::::", response.status_code)
