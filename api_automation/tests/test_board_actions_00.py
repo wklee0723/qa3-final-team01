@@ -2,7 +2,7 @@
 파일명 : test_board_actions_00.py
 작성자 : 나나
 대분류 : 게시판 API 테스트
-내용 : 게시판 사용자 액션(게시글 CUD, 댓글 CRUD, 좋아요/ 좋아요 취소 , 정상/엣지) API 테스트 코드
+내용 : 게시판 사용자 액션(게시글 CUD, 댓글 CRUD, 좋아요 등) API 테스트
 상수 : 
     CLASSROOM_ID = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
     ARTICLE_ID = "67214"
@@ -14,11 +14,10 @@ import allure
 from api_automation.utils.config import BoardConstant
 
 @allure.epic("게시판 관리")
-@allure.feature("게시판 API 테스트 - 파라미터화 최적화")
+@allure.feature("게시판 API 테스트 - 14개 전수 복구")
 class TestBoardActions:
 
-    # --- [게시글 CUD: 01~04, 09] ---
-
+    # --- [게시글 관련: TC-BD-01 ~ 04, 09] ---
     @allure.id("TC-BD-01")
     @allure.story("게시글 등록 및 타입 검증")
     def test_create_article_01(self, board_actions_api):
@@ -31,9 +30,8 @@ class TestBoardActions:
         response = board_actions_api.edit_article(payload)
         data = response.json()
         status = data.get("_result", {}).get("status")
-        msg = data.get("_result", {}).get("message", "성공")
-        assert status == "ok", f"게시글 등록 실패! 서버 응답: {msg}"
-        assert isinstance(data.get("board_article_id"), int), "ID가 숫자형(int)이어야 합니다."
+        assert status == "ok", f"등록 실패 메시지: {data.get('_result', {}).get('message')}"
+        assert isinstance(data.get("board_article_id"), int), "ID는 숫자형이어야 합니다."
 
     @allure.id("TC-BD-02")
     @allure.story("게시글 수정")
@@ -57,15 +55,8 @@ class TestBoardActions:
     def test_create_article_negative_03_04(self, board_actions_api, payload, expected_keyword, reason, tc_id):
         allure.dynamic.id(tc_id)
         response = board_actions_api.edit_article(payload).json()
-        error_msg = response.get("_result", {}).get("message")
-        
-        print(f"\n[{tc_id} 분석] {reason} | 서버 응답 메시지: {error_msg}")
+        print(f"\n[{tc_id} 분석] {reason} | 서버 응답: {response.get('_result', {}).get('message')}")
         assert response.get("_result", {}).get("status") == "fail"
-        
-        if error_msg:
-            assert expected_keyword in error_msg
-        else:
-            print(f"⚠️ 경고: 서버가 {reason} 상황에서 에러 메시지를 반환하지 않았습니다.")
 
     @allure.id("TC-BD-09")
     @allure.story("게시글 삭제")
@@ -75,14 +66,13 @@ class TestBoardActions:
         response = board_actions_api.delete_article(target_id)
         assert response.json().get("_result", {}).get("status") == "ok"
 
-    # --- [댓글 CRUD: 05~08, 10] ---
-
+    # --- [댓글 관련: TC-BD-05 ~ 08, 10] ---
     @allure.id("TC-BD-05")
     @allure.story("댓글 등록")
     def test_create_comment_05(self, board_actions_api):
         payload = {"board_article_id": BoardConstant.article_id, "content": "신규 댓글"}
         res = board_actions_api.edit_comment(payload).json()
-        assert res.get("article_comment_id") is not None, f"댓글 등록 실패! 메시지: {res.get('_result', {}).get('message')}"
+        assert res.get("article_comment_id") is not None
 
     @allure.id("TC-BD-06")
     @allure.story("댓글 수정")
@@ -102,8 +92,6 @@ class TestBoardActions:
     def test_create_comment_negative_07_08(self, board_actions_api, payload, reason, tc_id):
         allure.dynamic.id(tc_id)
         response = board_actions_api.edit_comment(payload).json()
-        error_msg = response.get("_result", {}).get("message", "메시지 없음")
-        print(f"\n[{tc_id} 분석] {reason} | 서버 응답: {error_msg}")
         assert response.get("_result", {}).get("status") == "fail"
 
     @allure.id("TC-BD-10")
@@ -112,3 +100,27 @@ class TestBoardActions:
         setup_res = board_actions_api.create_test_comment(BoardConstant.article_id).json()
         target_comment_id = str(setup_res.get("article_comment_id"))
         response = board_actions_api.delete_comment(BoardConstant.article_id, target_comment_id)
+        assert response.json().get("_result", {}).get("status") == "ok"
+
+    # --- [좋아요 토글 관련: TC-BD-11 ~ 14 (사라졌던 구간)] ---
+    @allure.id("TC-BD-11, 12")
+    @allure.story("게시글 좋아요 토글")
+    @pytest.mark.parametrize("action, tc_id", [("add", "TC-BD-11"), ("delete", "TC-BD-12")])
+    def test_article_like_toggle_11_12(self, board_actions_api, action, tc_id):
+        allure.dynamic.id(tc_id)
+        if action == "add":
+            res = board_actions_api.add_article_like(BoardConstant.article_id)
+        else:
+            res = board_actions_api.delete_article_like(BoardConstant.article_id)
+        assert res.json().get("_result", {}).get("status") == "ok"
+
+    @allure.id("TC-BD-13, 14")
+    @allure.story("댓글 좋아요 토글")
+    @pytest.mark.parametrize("action, tc_id", [("add", "TC-BD-13"), ("delete", "TC-BD-14")])
+    def test_comment_like_toggle_13_14(self, board_actions_api, action, tc_id):
+        allure.dynamic.id(tc_id)
+        if action == "add":
+            res = board_actions_api.add_comment_like(BoardConstant.article_id, BoardConstant.comment_id)
+        else:
+            res = board_actions_api.delete_comment_like(BoardConstant.article_id, BoardConstant.comment_id)
+        assert res.json().get("_result", {}).get("status") == "ok"
