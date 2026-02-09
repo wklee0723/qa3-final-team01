@@ -24,25 +24,65 @@ class TestCourseFlow:
     CLASSROOM_ID = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
     COURSE_ID = 768575
 
+    # 학습과목 조회 parametrize   
+    @pytest.mark.parametrize(
+        "classroom_id, expected_status",
+        [
+            (CLASSROOM_ID, 200),    # 정상
+            (None, 422),      # course_id 없음, 요청은 잘 만들어졌지만, 문법 오류로 인하여 따를 수 없습니다.
+            ("", 404),        # 빈 값, Not Found
+            (CLASSROOM_ID+"0000", 422) # 긴 값
+        ]
+    )
     # 학습과목 조회
     @allure.story("학습과목 조회")
-    def test_get_classroom_courses_success(self, course_api):
-        response = course_api.get_classroom_courses(self.CLASSROOM_ID, skip=0, count=20)
-        assert response.status_code == 200
-        
-
+    def test_get_classroom_courses_success(self, course_api, classroom_id, expected_status):
+        response = course_api.get_classroom_courses(classroom_id, skip=0, count=20, )
+        #print(response.json())
+        print("학습과목 조회 HTTP STATUS_CODE:::::", response.status_code)
+        assert response.status_code == expected_status
+    
+    
+    
+    # 클래스 정보 조회 parametrize   
+    @pytest.mark.parametrize(
+        "course_id, expected_status",
+        [
+            (768575, 200),    # 정상
+            (None, 400),      # course_id 없음
+            ("", 400),        # 빈 값
+            (7685750000, 400) # 긴 값
+        ]
+    )
     # 클래스 정보 조회
     @allure.story("클래스 정보 조회")
-    def test_get_course_by_id_success(self, course_api):
-        response = course_api.get_course_by_id(self.COURSE_ID)
-        assert response.status_code == 200
+    def test_get_course_by_id_success(self, course_api, course_id, expected_status):
+        response = course_api.get_course_by_id(course_id)
+        print("클래스 정보 조회 REUSLT STATUS_CODE:::::", response.json().get("_result", {}).get("status_code"))
+        assert response.json().get("_result", {}).get("status_code") == expected_status
         
-            
+    
+       
+    # 엘리스 과목 조회 parametrize
+    @pytest.mark.parametrize(
+        "course_id, expected_status",
+        [
+            (768575, 200),    # 정상
+            (None, 422),      # course_id 없음, 요청은 잘 만들어졌지만, 문법 오류로 인하여 따를 수 없습니다.
+            ("", 522),        # 빈 값,  Connection timed out
+            (7685750000, 500) # 긴 값, 서버가 처리 방법을 모르는 상황이 발생했습니다. 서버는 아직 처리 방법을 알 수 없습니다.
+        ]
+    )     
     # 엘리스 과목 조회
     @allure.story("엘리스 과목 조회")
-    def test_get_elice_course_by_id(self, course_api):
-        response = course_api.get_elice_course_by_id(self.COURSE_ID)
-        assert response.status_code == 200
+    def test_get_elice_course_by_id(self, course_api, course_id, expected_status):
+        response = course_api.get_elice_course_by_id(course_id)
+        print("엘리스 과목 조회 HTTP STATUS_CODE:::::", response.status_code)
+        #print("REUSLT:", response.json())
+        assert response.status_code == expected_status
+        #print("RESULT status_code:", result.get("status_code"))
+        #print("RESULT status:", result.get("status"))
+        #assert expected_status == result.get("status_code")
     
     
 # # 재응시 POST
