@@ -1,13 +1,16 @@
 """
 파일명: test_class_home.py
 작성자: 박예진
-작성일: 26/2/4
+작성일: 26/2/4 (최종 수정일 : 26/2/9)
 대분류: 클래스 홈 페이지
 목적: 
 - 사용자 이름 & 학습 진행률 받아오는 API 테스트 (정상)
 - 잘못된 student ID로 들어가는 케이스 (예외)
 - 잘못된 classroom_id로 들어가는 케이스 (예외)
-- 클래스 홈에서 전체 일정을 불러오기 (정상)
+- 클래스 홈에서 2월 5일 일정(count:10) / 전체 일정(count:40)을 불러오기 (정상)
+- 비정상 일정 갯수(count) 테스트 (예외)
+- 이어서 학습 버튼 클릭 - 퀴즈페이지 (정상)
+
 
 """
 
@@ -145,7 +148,6 @@ class TestClassHome:
             assert data["detail"]["status_code"] == 500
 
     
-    # TODO : 개발중 ..
     @allure.id("추가예정")
     @allure.story("이어서 학습 버튼 클릭 - 퀴즈페이지 (정상)")
     # ======= 이어서 학습 버튼 클릭 - 퀴즈페이지 (정상) =========
@@ -157,6 +159,31 @@ class TestClassHome:
 
         assert response.status_code == 200, f"상태 코드가 200가 아님, 실제값: {response.status_code}"
         data = response.json()
-        # assert len(data) > 0, "일정 데이터가 없음"
+
+        # body안의 material_quiz 딕셔너리
+        quiz = data.get("material_quiz")
+    
+        # 필수 필드 검증 
+        assert quiz is not None, "퀴즈가 없음"
+        assert "title" in quiz, "퀴즈에 title(퀴즈제목)가 없음."
+        assert "question_title" in quiz, "퀴즈에 question_title(퀴즈 문항)가 없음."
+        assert "options" in quiz, "퀴즈에 options(보기)가 없음."
+        # options(퀴즈보기)안의 0번째 임의의 데이터를 추출
+        first_option = quiz["options"][0]
+        assert "content" in first_option, "퀴즈보기의 내용이 없음"
+
+        # 타입 검증
+        assert isinstance(quiz["title"], str), "퀴즈제목이 str이 아님"
+        assert isinstance(quiz["question_title"], str), "퀴즈문항이 str이 아님"
+        assert isinstance(quiz["options"], list), "퀴즈보기가 list가 아님"
+        assert isinstance(first_option["content"], str), "퀴즈보기의 내용이 str이 아님"
+
+        # 값 검증
+        assert len(quiz["title"]) > 0, "퀴즈제목이 비어있음"
+        assert len(quiz["question_title"]) > 0, "퀴즈문항이 비어있음"
+        assert len(first_option["content"]) > 0, "퀴즈보기의 내용이 비어있음"
+
+
+    
 
        
