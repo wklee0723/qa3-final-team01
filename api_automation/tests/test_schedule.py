@@ -21,7 +21,7 @@ def test_get_schedules(schedule_api):
         assert "summary" in data[0]
         print(f"✅ 첫 번째 일정 요약: {data[0]['summary']}")
 
-# 2. 수업일정 페이지 금일 수업일정 요소 가져오기 
+# 2. 수업일정 페이지 금일 수업일정 요소 가져오기 아옹아
 def test_print_today_schedules(schedule_api):
     print("\n\n=== [정상] 특정 날짜 일정 필터링 테스트 시작 ===")
     response = schedule_api.schedule_get_imformation(CLASSROOM_ID)
