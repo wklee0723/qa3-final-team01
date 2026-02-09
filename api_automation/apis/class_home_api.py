@@ -6,7 +6,7 @@
 """
 
 from utils.api_client import ApiClient
-from utils.config import BASE_DASHBOARD_URL, BASE_CLASSROOM_URL
+from utils.config import BASE_DASHBOARD_URL, BASE_CLASSROOM_URL, BASE_REST_URL
 
 
 
@@ -42,6 +42,17 @@ class ClassHomeAPI:
         "x-elice-org-name-short" : "qatrack"
     }
         return self.client.session.get(url, params=params, headers=headers)
+    
+
+    # {{rest_url}}/org/qatrack/material_quiz/get/?_ts=1770118293649&material_quiz_id=54569466
+    # '이어서 학습' 가져오는 API
+    def get_continue_learning(self,ts, material_quiz_id):
+        url = f"{BASE_REST_URL}/org/qatrack/material_quiz/get/"
+        params = {
+            "ts" : ts,
+            "material_quiz_id" : material_quiz_id
+        }
+        return self.client.session.get(url, params=params)
     
 
     

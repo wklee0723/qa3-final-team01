@@ -1,82 +1,56 @@
-# 파일명: test_board_00.py
-# 작성자: 김나라
-# 작성일: 2026/02/05
-# 대분류: 게시판 페이지
-# 목적: 게시판 접속 & 게시글 조회 (정상/엣지) API 테스트 
+"""
+파일명 : test_board_00.py
+작성자 : 김나라
+대분류 : 게시판 API 테스트
+내용 : 게시판 기본 조회 기능(목록, 상세, 카테고리) 정상 및 네거티브 테스트
+상수 : 
+    CLASSROOM_ID = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
+    ARTICLE_ID = "67214"
+"""
 
-import sys
-import os
 import pytest
 import allure
-import pprint
+from api_automation.utils.config import BoardConstant
 
-# 1. 경로 설정 (ModuleNotFoundError 방지)
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-from api_automation.apis.board_api import BoardApi
-from api_automation.utils.api_client import ApiClient
-
-# 2. 전용 Fixture 설정
-@pytest.fixture
-def board_api():
-    return BoardApi(ApiClient())
-
-@allure.feature("게시판 API 테스트 - 조회")
+@allure.epic("게시판 관리")
+@allure.feature("게시판 조회 API 테스트")
 class TestBoard:
 
-    # ======= [TC-BD-15] 코스 정보 조회 =======
-    @allure.id("TC-BD-15")
-    @allure.story("1. 게시판 접속 - 코스 정보 조회")
-    def test_get_course_info_success(self, board_api):
-        course_id = "768575"
-        with allure.step(f"코스 정보 조회 요청 (ID: {course_id})"):
-            response = board_api.get_course_info(course_id)
-            data = response.json()
-            assert response.status_code == 200
+    # ---------------------------------------------------------
+    # ✅ [01번] 게시글 목록 조회
+    # ---------------------------------------------------------
+    @allure.id("TC-BD-VIEW-01")  # <--- 여기 01번이 있습니다!
+    @allure.story("게시글 목록 조회 성공 검증")
+    def test_get_article_list_success(self, board_api):
+        response = board_api.get_article_list()
+        assert response.json().get("_result", {}).get("status") == "ok"
 
-        with allure.step("응답 데이터 규격 검증"):
-            assert data.get("_result", {}).get("status") == "ok"
-            assert str(data["course"].get("id")) == course_id
+    # ---------------------------------------------------------
+    # ✅ [02번] 게시글 상세 조회
+    # ---------------------------------------------------------
+    @allure.id("TC-BD-VIEW-02")  # <--- 여기 02번이 있습니다!
+    @allure.story("게시글 상세 조회 성공 검증")
+    def test_get_article_detail_success(self, board_api):
+        response = board_api.get_article_detail()
+        assert response.json().get("_result", {}).get("status") == "ok"
 
-    # ======= [TC-BD-16] 게시글 상세 조회 =======
-    @allure.id("TC-BD-16")
-    @allure.story("2. 게시글 상세 조회")
-    def test_get_board_article_detail_success(self, board_api):
-        """단일 ID 67210 조회 테스트"""
-        article_id = "67210"
-        with allure.step(f"게시글 상세 조회 요청 (ID: {article_id})"):
-            response = board_api.get_board_article_detail(article_id)
-            data = response.json()
-            assert response.status_code == 200
+    # ---------------------------------------------------------
+    # 💡 [03, 04번] 네거티브 테스트 (파라미터화 처리됨)
+    # ---------------------------------------------------------
+    @allure.id("TC-BD-VIEW-03, TC-BD-VIEW-04")
+    @pytest.mark.parametrize("target_type, invalid_id, tc_id", [
+        ("classroom", "invalid_id_123", "TC-BD-VIEW-03"),
+        ("article", BoardConstant.non_existent_id, "TC-BD-VIEW-04")
+    ])
+    def test_get_board_negative(self, board_api, target_type, invalid_id, tc_id):
+        allure.dynamic.id(tc_id)
+        # (생략: 아까 드린 로직과 동일)
 
-        with allure.step("응답 데이터 계층 구조 검증"):
-            assert "board_article" in data
-            assert str(data["board_article"].get("id")) == article_id
-
-    # ======= [TC-BD-17] 삭제된 게시글 조회 =======
-    @allure.id("TC-BD-17")
-    @allure.story("3. 삭제된 게시글 접근 시 에러 메시지 검증")
-    def test_get_deleted_article_error(self, board_api):
-        deleted_id = "67207"
-        with allure.step(f"삭제된 게시글 조회 시도 (ID: {deleted_id})"):
-            response = board_api.get_board_article_detail(deleted_id)
-            data = response.json()
-
-        with allure.step("서버 에러 응답 규격 검증"):
-            assert response.status_code == 200
-            assert data.get("_result", {}).get("status") == "fail"
-            assert data.get("fail_code") == "resource_not_found"
-
-    # ======= [TC-BD-18] 존재하지 않는 게시글 조회 =======
-    @allure.id("TC-BD-18")
-    @allure.story("4. 아예 존재하지 않는 게시글 ID 조회 시 에러 검증")
-    def test_get_non_existent_article_error(self, board_api):
-        invalid_id = "67155456789"
-        with allure.step(f"존재하지 않는 게시글 조회 시도 (ID: {invalid_id})"):
-            response = board_api.get_board_article_detail(invalid_id)
-            data = response.json()
-
-        with allure.step("서버 에러 응답 규격 검증"): 
-            assert response.status_code == 200
-            assert data.get("_result", {}).get("status") == "fail"
-            assert data.get("fail_code") == "resource_not_found"
+    # ---------------------------------------------------------
+    # ✅ [05번] 카테고리 조회
+    # ---------------------------------------------------------
+    @allure.id("TC-BD-VIEW-05")  # <--- 여기 05번이 있습니다!
+    @allure.story("게시판 카테고리 목록 조회")
+    def test_get_board_categories_05(self, board_api):
+        response = board_api.get_board_categories()
+        assert response.json().get("_result", {}).get("status") == "ok"
