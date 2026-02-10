@@ -79,10 +79,12 @@ COMMON_HEADERS = {
 
 
 # ===== 학습 대시보드 (채은영) =====
-CLASSROOM_ID = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
-STUDENT_ID = "8867256"
-INVALID_CLASSROOM_ID = "a6bd98a3-81ff-4e5d-ba9e-6c04c69581fc"
-INVALID_STUDENT_ID = "999999999"
+class DashboardConstant:
+    CLASSROOM_ID = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
+    STUDENT_ID = "8867256"
+    INVALID_CLASSROOM_ID = "a6bd98a3-81ff-4e5d-ba9e-6c04c69581fc"
+    INVALID_STUDENT_ID = "999999999"
+    POLL_INTERVAL = 2 
 
 # ===== 클래스 홈 (박예진) =====
 class ClassHomeConstant :
@@ -94,6 +96,7 @@ class ClassHomeConstant :
     invalid_classroom_id = "a6bd77a3-83cc-4a5b-ba9e-6c07c69592aa"
     ts = 1770626790391
     material_quiz_id = 54567654
+    invalid_material_quiz_id = 54569488
 
 
 
