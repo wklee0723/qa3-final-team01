@@ -26,6 +26,7 @@ class TestSchedule:
         with allure.step("응답 코드 및 데이터 형식 검증"):
             allure.attach(str(response.status_code), name="응답 코드")
             assert response.status_code == 200
+            print(response.status_code)
             data = response.json()
             assert isinstance(data, list)
 
@@ -71,7 +72,7 @@ class TestSchedule:
             assert data["lectureroom"]["id"] == room_id
             allure.attach(data['lectureroom']['title'], name="입장한 강의실 이름",attachment_type=allure.attachment_type.TEXT)
 
-    @allure.story("강의실 입장")
+    @allure.story("예외 케이스")
     @allure.title("[예외] 강의실 중복 입장 체크")
     def test_schedule_lecturoom_duplicate_enter(self, schedule_api):
         room_id = 135107 
@@ -81,12 +82,8 @@ class TestSchedule:
         with allure.step("2차 중복 입장 시도 및 결과 확인"):
             resp2 = schedule_api.schedule_into_lecureroom(room_id)
             allure.attach(str(resp2.status_code), name="2차 시도 응답 코드",attachment_type=allure.attachment_type.TEXT)
+            assert resp2.status_code == 409, f"⚠️ 서버가 중복 입장을 허용하고 있음 (결과: {resp2.status_code})"
             
-            if resp2.status_code == 200:
-                allure.dynamic.description("⚠️ 서버가 중복 입장을 허용하고 있음")
-            else:
-                assert resp2.status_code == 409
-
     @allure.story("예외 케이스")
     @allure.title("[예외] 유효하지 않은 강의실 ID 조회")
     def test_get_schedules_invalid_id(self, schedule_api):
@@ -113,7 +110,9 @@ class TestSchedule:
         with allure.step("필수 파라미터 누락된 요청 전송"):
             response = schedule_api.schedule_get_custom_params(bad_params)
             assert response.status_code == 422 
-
+            print(response.json())
+            print(response.status_code)
+            
         with allure.step("누락된 파라미터 위치(loc) 분석"):
             data = response.json()
             if "detail" in data:
@@ -133,4 +132,5 @@ class TestSchedule:
         with allure.step("날짜가 역전된 파라미터로 요청 전송"):
             response = schedule_api.schedule_get_custom_params(reversed_params)
             allure.attach(str(response.json()), name="응답 바디",attachment_type=allure.attachment_type.TEXT)
-            assert response.status_code is not None
+            assert response.status_code == 409
+            
