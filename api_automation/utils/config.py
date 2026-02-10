@@ -109,3 +109,11 @@ class BoardConstant:
     #유코치님 코드리뷰 피드백 반영한 네거티브 테스트용 데이터
     invalid_article_id = "0" 
     non_existent_id = "99999999"
+
+#=======수업일정(김성호)============
+class Schedule:
+    classroom_id = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
+    dt_start_ge = "2026-01-17T15:00:00.000Z"
+    dt_start_le = "2026-03-14T14:59:59.999Z"
+    count =  40
+    invalid_id = "ksh_invalid_test_999"
