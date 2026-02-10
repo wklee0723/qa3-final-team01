@@ -117,6 +117,7 @@ class TestClassHome:
         assert isinstance(first_schedule["summary"], str), "과목이름이 'str' 형태가 아님"
 
 
+    # TODO : 상태코드 수정예정
     @allure.id("추가예정")
     @allure.story("비정상 일정 갯수(count) 테스트 (예외)")
     # ======= 비정상 일정 갯수(count) 테스트 (예외) =========
@@ -199,6 +200,23 @@ class TestClassHome:
         # 바디 내부 비즈니스 로직 검증
         assert data["_result"]["status_code"] == 409
         assert data["fail_code"] == "not_found_lecture_page"
+
+    # TODO : 개발 중 ..
+    @allure.id("추가예정")
+    @allure.story(" 클래스홈에서 '게시판 목록' 가져오기 (정상)")
+    # ======= 클래스홈에서 '게시판 목록' 가져오기 (정상) =========
+    def test_get_classhome_board_list(self,student_api): 
+        response = student_api.get_classhome_board_list(
+            classroom_id = ClassHomeConstant.classroom_id,
+            filter_title = ClassHomeConstant.filter_title,
+            board_list_sort_by = ClassHomeConstant.board_list_sort_by,
+            board_list_skip = ClassHomeConstant.board_list_skip ,
+            board_list_count = ClassHomeConstant.board_list_count
+        )
+
+        assert response.status_code == 200, f"상태 코드가 200가 아님, 실제값: {response.status_code}"
+        data = response.json()
+
 
 
 
