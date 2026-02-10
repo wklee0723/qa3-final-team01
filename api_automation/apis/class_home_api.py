@@ -55,4 +55,17 @@ class ClassHomeAPI:
         return self.client.session.get(url, params=params)
     
 
+    # {{classroom_url}}/classroom/a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc/article?filter_title=%25%25&sort_by=created_desc&skip=0&count=10
+    # 클래스홈에서 '게시판 목록'을 가져오는 API
+    def get_classhome_board_list(self,classroom_id,filter_title,board_list_sort_by,board_list_skip,board_list_count):
+        url = f"{BASE_CLASSROOM_URL}/classroom/{classroom_id}/article"
+        params = {
+            "filter_title": filter_title,
+            "sort_by": board_list_sort_by,     
+            "skip": board_list_skip,           
+            "count": board_list_count
+        }
+        return self.client.session.get(url, params=params)
+    
+
     

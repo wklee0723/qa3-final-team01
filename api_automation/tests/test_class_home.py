@@ -10,7 +10,7 @@
 - 클래스 홈에서 2월 5일 일정(count:10) / 전체 일정(count:40)을 불러오기 (정상)
 - 비정상 일정 갯수(count) 테스트 (예외)
 - 이어서 학습 버튼 클릭 - 퀴즈페이지 (정상)
-
+- 이어서 학습 버튼 클릭 - 잘못된 퀴즈 id (예외)
 
 """
 
@@ -117,6 +117,7 @@ class TestClassHome:
         assert isinstance(first_schedule["summary"], str), "과목이름이 'str' 형태가 아님"
 
 
+    # TODO : 상태코드 수정예정
     @allure.id("추가예정")
     @allure.story("비정상 일정 갯수(count) 테스트 (예외)")
     # ======= 비정상 일정 갯수(count) 테스트 (예외) =========
@@ -151,10 +152,10 @@ class TestClassHome:
     @allure.id("추가예정")
     @allure.story("이어서 학습 버튼 클릭 - 퀴즈페이지 (정상)")
     # ======= 이어서 학습 버튼 클릭 - 퀴즈페이지 (정상) =========
-    def test_gcontinue_learning(self,student_api): 
+    def test_continue_learning(self,student_api): 
         response = student_api.get_continue_learning(
             ts = ClassHomeConstant.ts,
-            material_quiz_id = ClassHomeConstant.material_quiz_id,
+            material_quiz_id = ClassHomeConstant.material_quiz_id
         )
 
         assert response.status_code == 200, f"상태 코드가 200가 아님, 실제값: {response.status_code}"
@@ -182,6 +183,41 @@ class TestClassHome:
         assert len(quiz["title"]) > 0, "퀴즈제목이 비어있음"
         assert len(quiz["question_title"]) > 0, "퀴즈문항이 비어있음"
         assert len(first_option["content"]) > 0, "퀴즈보기의 내용이 비어있음"
+
+    @allure.id("추가예정")
+    @allure.story("이어서 학습 버튼 클릭 - 잘못된 퀴즈 id (예외)")
+    # ======= 이어서 학습 버튼 클릭 - 잘못된 퀴즈 id (예외) =========
+    def test_continue_learning_invalid_quizid(self,student_api): 
+        response = student_api.get_continue_learning(
+            ts = ClassHomeConstant.ts,
+            material_quiz_id = ClassHomeConstant.invalid_material_quiz_id
+        )
+
+        # 상태 코드는 성공(200), body 안에 status_code가 409로 돼있음
+        assert response.status_code == 200, f"상태 코드가 200가 아님, 실제값: {response.status_code}"
+        data = response.json()
+
+        # 바디 내부 비즈니스 로직 검증
+        assert data["_result"]["status_code"] == 409
+        assert data["fail_code"] == "not_found_lecture_page"
+
+    # TODO : 개발 중 ..
+    @allure.id("추가예정")
+    @allure.story(" 클래스홈에서 '게시판 목록' 가져오기 (정상)")
+    # ======= 클래스홈에서 '게시판 목록' 가져오기 (정상) =========
+    def test_get_classhome_board_list(self,student_api): 
+        response = student_api.get_classhome_board_list(
+            classroom_id = ClassHomeConstant.classroom_id,
+            filter_title = ClassHomeConstant.filter_title,
+            board_list_sort_by = ClassHomeConstant.board_list_sort_by,
+            board_list_skip = ClassHomeConstant.board_list_skip ,
+            board_list_count = ClassHomeConstant.board_list_count
+        )
+
+        assert response.status_code == 200, f"상태 코드가 200가 아님, 실제값: {response.status_code}"
+        data = response.json()
+
+
 
 
     
