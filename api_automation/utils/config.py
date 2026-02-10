@@ -94,6 +94,7 @@ class ClassHomeConstant :
     invalid_classroom_id = "a6bd77a3-83cc-4a5b-ba9e-6c07c69592aa"
     ts = 1770626790391
     material_quiz_id = 54567654
+    invalid_material_quiz_id = 54569488
 
 
 
