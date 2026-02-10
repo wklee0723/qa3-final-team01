@@ -8,7 +8,7 @@
 from itertools import count
 from unittest import skip
 from utils.api_client import ApiClient
-from utils.config import BASE_CLASSROOM_URL, BASE_DASHBOARD_URL, STUDENT_ID, CLASSROOM_ID
+from utils.config import BASE_CLASSROOM_URL, BASE_DASHBOARD_URL, DashboardConstant
 
 
 class DashboardApi:

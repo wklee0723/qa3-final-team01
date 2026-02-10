@@ -16,7 +16,7 @@ import time
 from unittest import result
 import allure
 import pytest
-from utils.config import CLASSROOM_ID, STUDENT_ID, INVALID_CLASSROOM_ID, INVALID_STUDENT_ID, POLL_INTERVAL
+from utils.config import DashboardConstant
 
     
 # =================== 과목 > 강의 목록 조회 테스트 ====================
@@ -31,7 +31,7 @@ class TestGetCourseLectures:
         1. 상태코드 200 반환
         """
         response = dashboard_api.get_course_lectures(
-            classroom_id=CLASSROOM_ID, 
+            classroom_id=DashboardConstant.CLASSROOM_ID, 
             filter_title="%%",         
             skip=0,                     
             count=40                    
@@ -46,7 +46,7 @@ class TestGetCourseLectures:
         2. 필수 필드 존재 확인
         """
         response = dashboard_api.get_course_lectures(
-            classroom_id=CLASSROOM_ID,
+            classroom_id=DashboardConstant.CLASSROOM_ID,
             filter_title="%%",
             skip=0,
             count=40
@@ -84,7 +84,7 @@ class TestGetCourseLectures:
         3. 데이터 타입 확인
         """
         response = dashboard_api.get_course_lectures(
-            classroom_id=CLASSROOM_ID,
+            classroom_id=DashboardConstant.CLASSROOM_ID,
             filter_title="%%",
             skip=0,
             count=40
@@ -113,7 +113,7 @@ class TestGetCourseLectures:
         4. 존재하지 않는 classroom_id
         """
         response = dashboard_api.get_course_lectures(
-            classroom_id=INVALID_CLASSROOM_ID,
+            classroom_id=DashboardConstant.INVALID_CLASSROOM_ID,
             filter_title="%%",
             skip=0,
             count=40
@@ -128,7 +128,7 @@ class TestGetCourseLectures:
         5. 음수 skip 값
         """
         response = dashboard_api.get_course_lectures(
-            classroom_id=CLASSROOM_ID,
+            classroom_id=DashboardConstant.CLASSROOM_ID,
             filter_title="%%",
             skip=-1, 
             count=40
@@ -143,7 +143,7 @@ class TestGetCourseLectures:
         6. 과도한 count 값 처리
         """
         response = dashboard_api.get_course_lectures(
-            classroom_id=CLASSROOM_ID,
+            classroom_id=DashboardConstant.CLASSROOM_ID,
             filter_title="%%",
             skip=0,
             count=10000
@@ -173,8 +173,8 @@ class TestGetStudentInfo:
         1. 상태코드 200 반환
         """
         response = dashboard_api.get_student_info(
-            student_id=STUDENT_ID,
-            classroom_id=CLASSROOM_ID
+            student_id=DashboardConstant.STUDENT_ID,
+            classroom_id=DashboardConstant.CLASSROOM_ID
         )
         
         assert response.status_code == 200, f"예상: 200, 실제: {response.status_code}, 응답: {response.text}"
@@ -186,8 +186,8 @@ class TestGetStudentInfo:
         2. 필수 필드 존재 확인
         """
         response = dashboard_api.get_student_info(
-            student_id=STUDENT_ID,
-            classroom_id=CLASSROOM_ID
+            student_id=DashboardConstant.STUDENT_ID,
+            classroom_id=DashboardConstant.CLASSROOM_ID
         )
         
         data = response.json()
@@ -207,7 +207,7 @@ class TestGetStudentInfo:
         assert "fullname" in account, "account.fullname 필드가 없습니다"
         
         # 학생 ID 일치 확인
-        assert account["id"] == int(STUDENT_ID), f"학생 ID 불일치: 요청 {STUDENT_ID}, 응답 {account['id']}"
+        assert account["id"] == int(DashboardConstant.STUDENT_ID), f"학생 ID 불일치: 요청 {DashboardConstant.STUDENT_ID}, 응답 {account['id']}"
         
         # 진행률 범위 검증 (문자열을 float로 변환)
         progress = float(data["learning_progress"])
@@ -220,8 +220,8 @@ class TestGetStudentInfo:
         3. 데이터 타입 확인
         """
         response = dashboard_api.get_student_info(
-            student_id=STUDENT_ID,
-            classroom_id=CLASSROOM_ID
+            student_id=DashboardConstant.STUDENT_ID,
+            classroom_id=DashboardConstant.CLASSROOM_ID
         )
         
         data = response.json()
@@ -251,8 +251,8 @@ class TestGetStudentInfo:
         4. 존재하지 않는 student_id
         """
         response = dashboard_api.get_student_info(
-            student_id=INVALID_STUDENT_ID,
-            classroom_id=CLASSROOM_ID
+            student_id=DashboardConstant.INVALID_STUDENT_ID,
+            classroom_id=DashboardConstant.CLASSROOM_ID
         )
         
         
@@ -265,8 +265,8 @@ class TestGetStudentInfo:
         5. 존재하지 않는 classroom_id 처리
         """
         response = dashboard_api.get_student_info(
-            student_id=STUDENT_ID,
-            classroom_id=INVALID_CLASSROOM_ID
+            student_id=DashboardConstant.STUDENT_ID,
+            classroom_id=DashboardConstant.INVALID_CLASSROOM_ID
         )
         
         assert response.status_code in [409], f"예상: 409, 실제: {response.status_code}"
@@ -278,8 +278,8 @@ class TestGetStudentInfo:
         6. 연결되지 않은 student/classroom 처리
         """
         response = dashboard_api.get_student_info(
-            student_id=INVALID_STUDENT_ID,
-            classroom_id=CLASSROOM_ID
+            student_id=DashboardConstant.INVALID_STUDENT_ID,
+            classroom_id=DashboardConstant.CLASSROOM_ID
         )
         
         assert response.status_code in [400, 403, 404, 409], f"예상: 400/403/404/409, 실제: {response.status_code}"
@@ -299,8 +299,8 @@ class TestGetCourseProgressList:
         1. 상태코드 200 반환
         """
         response = dashboard_api.get_course_progress_list(
-            student_id=STUDENT_ID,
-            classroom_id=CLASSROOM_ID,
+            student_id=DashboardConstant.STUDENT_ID,
+            classroom_id=DashboardConstant.CLASSROOM_ID,
             offset=0,
             count=5
         )
@@ -314,8 +314,8 @@ class TestGetCourseProgressList:
         2. 필수 필드 존재 확인
         """
         response = dashboard_api.get_course_progress_list(
-            student_id=STUDENT_ID,
-            classroom_id=CLASSROOM_ID,
+            student_id=DashboardConstant.STUDENT_ID,
+            classroom_id=DashboardConstant.CLASSROOM_ID,
             offset=0,
             count=5
         )
@@ -357,8 +357,8 @@ class TestGetCourseProgressList:
         3. 데이터 타입 확인
         """
         response = dashboard_api.get_course_progress_list(
-            student_id=STUDENT_ID,
-            classroom_id=CLASSROOM_ID,
+            student_id=DashboardConstant.STUDENT_ID,
+            classroom_id=DashboardConstant.CLASSROOM_ID,
             offset=0,
             count=5
         )
@@ -401,8 +401,8 @@ class TestGetCourseProgressList:
         4. 존재하지 않는 student_id
         """
         response = dashboard_api.get_course_progress_list(
-            student_id=INVALID_STUDENT_ID,
-            classroom_id=CLASSROOM_ID,
+            student_id=DashboardConstant.INVALID_STUDENT_ID,
+            classroom_id=DashboardConstant.CLASSROOM_ID,
             offset=0,
             count=5
         )
@@ -421,8 +421,8 @@ class TestGetCourseProgressList:
         5. 음수 offset
         """
         response = dashboard_api.get_course_progress_list(
-            student_id=STUDENT_ID,
-            classroom_id=CLASSROOM_ID,
+            student_id=DashboardConstant.STUDENT_ID,
+            classroom_id=DashboardConstant.CLASSROOM_ID,
             offset=-1,
             count=5
         )
@@ -436,8 +436,8 @@ class TestGetCourseProgressList:
         6. count=0 처리
         """
         response = dashboard_api.get_course_progress_list(
-            student_id=STUDENT_ID,
-            classroom_id=CLASSROOM_ID,
+            student_id=DashboardConstant.STUDENT_ID,
+            classroom_id=DashboardConstant.CLASSROOM_ID,
             offset=0,
             count=0
         )
@@ -455,8 +455,8 @@ class TestGetDiagnosis:
         
         with allure.step("1단계: AI 진단 요청 및 task_id 발급"):
             diagnosis_response = dashboard_api.get_diagnosis(
-                classroom_id=CLASSROOM_ID,
-                account_id=STUDENT_ID
+                classroom_id=DashboardConstant.CLASSROOM_ID,
+                account_id=DashboardConstant.STUDENT_ID
             )
             
             # 상태코드 200 확인
@@ -481,7 +481,7 @@ class TestGetDiagnosis:
         attempt = 0
         
         with allure.step(f"2단계: 작업 완료 대기"):
-            max_wait_time = max_attempts * POLL_INTERVAL 
+            max_wait_time = max_attempts * DashboardConstant.POLL_INTERVAL 
             while attempt < max_attempts:
                 attempt += 1
                 
@@ -492,13 +492,13 @@ class TestGetDiagnosis:
                 
                 if result.get("done") == True:
                     allure.attach(
-                        f"{attempt}번째 시도({attempt * poll_interval}초)에서 완료",
+                        f"{attempt}번째 시도({attempt * DashboardConstant.POLL_INTERVAL}초)에서 완료",
                         name="완료 시점",
                         attachment_type=allure.attachment_type.TEXT
                     )
                     break
                 
-                time.sleep(poll_interval)
+                time.sleep(DashboardConstant.POLL_INTERVAL)
             else:
                 pytest.fail(f"작업이 {max_wait_time}초 안에 완료되지 않았습니다")
         
