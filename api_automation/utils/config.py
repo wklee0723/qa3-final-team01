@@ -77,7 +77,6 @@ COMMON_HEADERS = {
     "x-elice-org-name-short": "qatrack"
 }
 
-
 # ===== 학습 대시보드 (채은영) =====
 class DashboardConstant:
     CLASSROOM_ID = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
