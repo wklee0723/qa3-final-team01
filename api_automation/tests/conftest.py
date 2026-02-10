@@ -34,7 +34,7 @@ def dashboard_api(api_client):
 
 
 
-# ===== 김나라 (게시판) =====
+# ===== 김나라 (게시판) ===== 
 @pytest.fixture(scope="function")
 def board_api(api_client):
     """게시판 조회용 API 피스처"""
