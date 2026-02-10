@@ -27,7 +27,7 @@ class TestSchedule:
         if len(data) > 0:
             with allure.step("응답 데이터 필드 검증"):
                 assert "summary" in data[0]
-                allure.attach(data[0]['summary'], name="첫 번째 일정 요약")
+                allure.attach(data[0]['summary'], name="첫 번째 일정 요약",attachment_type=allure.attachment_type.TEXT)
 
     @allure.story("오늘의 일정 필터링")
     @allure.title("[정상] 금일 수업 일정 요소 필터링")
@@ -41,7 +41,7 @@ class TestSchedule:
                 item for item in all_schedules 
                 if item["dt_start"].startswith("2026-02-09")
             ]
-            allure.attach(f"필터링 된 건수: {len(today_schedules)}", name="결과 요약")
+            allure.attach(f"필터링 된 건수: {len(today_schedules)}", name="결과 요약",attachment_type=allure.attachment_type.TEXT)
         
         for idx, schedule in enumerate(today_schedules, 1):
             with allure.step(f"일정 확인: {schedule['summary']}"):
@@ -59,7 +59,7 @@ class TestSchedule:
             data = response.json()
             assert data["_result"]["status"] == "ok"
             assert data["lectureroom"]["id"] == room_id
-            allure.attach(data['lectureroom']['title'], name="입장한 강의실 이름")
+            allure.attach(data['lectureroom']['title'], name="입장한 강의실 이름",attachment_type=allure.attachment_type.TEXT)
 
     @allure.story("강의실 입장")
     @allure.title("[예외] 강의실 중복 입장 체크")
@@ -70,7 +70,7 @@ class TestSchedule:
         
         with allure.step("2차 중복 입장 시도 및 결과 확인"):
             resp2 = schedule_api.schedule_into_lecureroom(room_id)
-            allure.attach(str(resp2.status_code), name="2차 시도 응답 코드")
+            allure.attach(str(resp2.status_code), name="2차 시도 응답 코드",attachment_type=allure.attachment_type.TEXT)
             
             if resp2.status_code == 200:
                 allure.dynamic.description("⚠️ 서버가 중복 입장을 허용하고 있음")
@@ -88,7 +88,7 @@ class TestSchedule:
         with allure.step("에러 메시지 확인"):
             try:
                 msg = response.json()['detail'][0]['msg']
-                allure.attach(msg, name="서버 에러 메시지")
+                allure.attach(msg, name="서버 에러 메시지",attachment_type=allure.attachment_type.TEXT)
             except:
                 allure.attach("JSON 파싱 불가", name="상세")
 
@@ -105,7 +105,7 @@ class TestSchedule:
             if "detail" in data:
                 for error in data["detail"]:
                     target_param = error['loc'][-1]
-                    allure.attach(error['msg'], name=f"누락된 필드: {target_param}")
+                    allure.attach(error['msg'], name=f"누락된 필드: {target_param}",attachment_type=allure.attachment_type.TEXT)
 
     @allure.story("예외 케이스")
     @allure.title("[예외] 시작/종료 날짜 뒤집기")
