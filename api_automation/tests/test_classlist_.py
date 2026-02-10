@@ -9,7 +9,7 @@
 """
 import pytest
 from apis.classlist_api import ClassList
-from utils.config import CLASSROOM_ID
+from utils.config import Schedule
 
 @pytest.fixture
 def class_list_api(api_client):
@@ -20,7 +20,7 @@ def test_get_learning_status_structure(class_list_api):
     print("\n\n=== [정상] 모든 학습 현황 데이터 조회 및 구조 검증 시작 ===")
     
     # 1. API 호출 
-    response = class_list_api.classlist_get_all_imformation(CLASSROOM_ID)
+    response = class_list_api.classlist_get_all_imformation(classroom_id= Schedule.classroom_id)
     
     # 2. 기본 응답값 검증 (200 OK)
     print(f"▶ 응답 코드: {response.status_code}")
@@ -71,7 +71,7 @@ def test_get_learning_status_pagination(class_list_api, offset, page_name):
     
     # API 호출
     response = class_list_api.classlist_get_each_page_imformation(
-        classroom_id=CLASSROOM_ID, 
+        classroom_id=Schedule.classroom_id, 
         offset=offset, 
         count=count
     )
