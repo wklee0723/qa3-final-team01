@@ -20,10 +20,12 @@ from utils.config import DashboardConstant
 
     
 # =================== 과목 > 강의 목록 조회 테스트 ====================
-@allure.feature("대시보드")
-@allure.story("강의 목록 조회")
+@allure.epic("학습 대시보드")
+@allure.feature("과목 관리")
 class TestGetCourseLectures:
-    """과목 > 강의 목록 조회 API 테스트"""
+    
+    @allure.id("D-001")
+    @allure.story("강의 목록 조회 (정상)")
     @allure.title("상태코드 200 확인")
     @allure.severity(allure.severity_level.CRITICAL) 
     def test_get_course_lectures_status_200(self, dashboard_api):
@@ -38,7 +40,8 @@ class TestGetCourseLectures:
         )
         
         assert response.status_code == 200, f"예상: 200, 실제: {response.status_code}, 응답: {response.text}"
-    
+    @allure.id("D-002")
+    @allure.story("강의 목록 조회 (정상)")
     @allure.title("필수 필드 존재 확인")
     @allure.severity(allure.severity_level.CRITICAL)
     def test_get_course_lectures_required_fields(self, dashboard_api):
@@ -77,6 +80,8 @@ class TestGetCourseLectures:
         assert "progress" in progress_data, "progress 필드가 없습니다"
         assert 0 <= progress_data["progress"] <= 100, "진행률은 0에서 100 사이여야 합니다"
         
+    @allure.id("D-003")
+    @allure.story("강의 목록 조회 (정상)")
     @allure.title("데이터 타입 확인")
     @allure.severity(allure.severity_level.NORMAL)
     def test_get_course_lectures_data_types(self, dashboard_api):
@@ -106,6 +111,8 @@ class TestGetCourseLectures:
         progress_data = first_lecture["classroom_course_progress_data"]
         assert isinstance(progress_data["progress"], (int, float)), "progress는 숫자여야 합니다"
     
+    @allure.id("D-004")
+    @allure.story("강의 목록 조회 (예외)")
     @allure.title("존재하지 않는 classroom_id 처리")
     @allure.severity(allure.severity_level.CRITICAL)
     def test_get_course_lectures_invalid_classroom_id(self, dashboard_api):
@@ -120,7 +127,8 @@ class TestGetCourseLectures:
         )
         
         assert response.status_code in [409], f"예상: 409, 실제: {response.status_code}"
-    
+    @allure.id("D-005")
+    @allure.story("강의 목록 조회 (예외)")
     @allure.title("음수 skip 값 처리")
     @allure.severity(allure.severity_level.NORMAL)
     def test_get_course_lectures_negative_skip(self, dashboard_api):
@@ -135,7 +143,8 @@ class TestGetCourseLectures:
         )
         
         assert response.status_code == 422, f"예상: 422, 실제: {response.status_code}, 응답: {response.text}"
-    
+    @allure.id("D-006")
+    @allure.story("강의 목록 조회 (예외)")
     @allure.title("과도한 count 값 처리")
     @allure.severity(allure.severity_level.MINOR)
     def test_get_course_lectures_excessive_count(self, dashboard_api):
@@ -162,10 +171,12 @@ class TestGetCourseLectures:
             assert False, f"예상치 못한 상태코드: {response.status_code}"
             
 # ==================== 학습자 정보 조회 테스트 ====================
-@allure.feature("대시보드")
-@allure.story("학습자 정보 조회")
+@allure.epic("학습 대시보드")
+@allure.feature("학습자 정보 조회")
 class TestGetStudentInfo:
     """학습자 정보 조회 API 테스트"""
+    @allure.id("D-추가")
+    @allure.story("학습자 정보 조회 (정상)")
     @allure.title("상태코드 200 확인")
     @allure.severity(allure.severity_level.CRITICAL)
     def test_get_student_info_status_code_200(self, dashboard_api):
@@ -179,6 +190,8 @@ class TestGetStudentInfo:
         
         assert response.status_code == 200, f"예상: 200, 실제: {response.status_code}, 응답: {response.text}"
     
+    @allure.id("D-추가")
+    @allure.story("학습자 정보 조회 (정상)")
     @allure.title("필수 필드 존재 확인")
     @allure.severity(allure.severity_level.CRITICAL)
     def test_get_student_info_required_fields(self, dashboard_api):
@@ -209,10 +222,12 @@ class TestGetStudentInfo:
         # 학생 ID 일치 확인
         assert account["id"] == int(DashboardConstant.STUDENT_ID), f"학생 ID 불일치: 요청 {DashboardConstant.STUDENT_ID}, 응답 {account['id']}"
         
-        # 진행률 범위 검증 (문자열을 float로 변환)
+        # 진행률 범위 검증
         progress = float(data["learning_progress"])
         assert 0 <= progress <= 100, f"학습 진행률은 0~100 사이여야 합니다: {progress}"
     
+    @allure.id("D-추가")
+    @allure.story("학습자 정보 조회 (정상)")
     @allure.title("데이터 타입 확인")
     @allure.severity(allure.severity_level.NORMAL)
     def test_get_student_info_data_types(self, dashboard_api):
@@ -244,6 +259,8 @@ class TestGetStudentInfo:
         assert isinstance(data["submit_cnt"], int), "submit_cnt는 정수여야 합니다"
         assert isinstance(data["test_completed_cnt"], int), "test_completed_cnt는 정수여야 합니다"
     
+    @allure.id("D-추가")
+    @allure.story("학습자 정보 조회 (예외)")
     @allure.title("존재하지 않는 student_id 처리")
     @allure.severity(allure.severity_level.CRITICAL)
     def test_get_student_info_invalid_student_id(self, dashboard_api):
@@ -256,8 +273,10 @@ class TestGetStudentInfo:
         )
         
         
-        assert response.status_code in [400, 404, 409], f"예상: 400/404/409, 실제: {response.status_code}"
+        assert response.status_code == 409, f"예상: 409, 실제: {response.status_code}"
     
+    @allure.id("D-추가")
+    @allure.story("학습자 정보 조회 (예외)")
     @allure.title("존재하지 않는 classroom_id 처리")
     @allure.severity(allure.severity_level.CRITICAL)
     def test_get_student_info_invalid_classroom_id(self, dashboard_api):
@@ -269,8 +288,10 @@ class TestGetStudentInfo:
             classroom_id=DashboardConstant.INVALID_CLASSROOM_ID
         )
         
-        assert response.status_code in [409], f"예상: 409, 실제: {response.status_code}"
+        assert response.status_code == 409, f"예상: 409, 실제: {response.status_code}"
     
+    @allure.id("D-추가")
+    @allure.story("학습자 정보 조회 (예외)")
     @allure.title("연결되지 않은 student/classroom 처리")
     @allure.severity(allure.severity_level.CRITICAL)
     def test_get_student_info_mismatched_ids(self, dashboard_api):
@@ -281,17 +302,16 @@ class TestGetStudentInfo:
             student_id=DashboardConstant.INVALID_STUDENT_ID,
             classroom_id=DashboardConstant.CLASSROOM_ID
         )
-        
-        assert response.status_code in [400, 403, 404, 409], f"예상: 400/403/404/409, 실제: {response.status_code}"
-        
-    # ==================== 과목별 학습 현황 조회 API 테스트 ====================
+        assert response.status_code == 409, f"예상:409, 실제: {response.status_code}"
 
 
 # ================= 과목 별 학습 현황 조회 테스트 ====================
-@allure.feature("대시보드")
-@allure.story("과목별 학습 현황 조회")
+@allure.epic("학습 대시보드")
+@allure.feature("과목별 학습 현황 조회")
 class TestGetCourseProgressList:
     
+    @allure.id("D-추가")
+    @allure.story("과목 별 학습 현황 조회 (정상)")
     @allure.title("상태코드 200 확인")
     @allure.severity(allure.severity_level.CRITICAL)
     def test_get_course_progress_list_status_200(self, dashboard_api):
@@ -307,6 +327,8 @@ class TestGetCourseProgressList:
         
         assert response.status_code == 200, f"예상: 200, 실제: {response.status_code}, 응답: {response.text}"
     
+    @allure.id("D-추가")
+    @allure.story("과목 별 학습 현황 조회 (정상)")
     @allure.title("필수 필드 존재 확인")
     @allure.severity(allure.severity_level.CRITICAL)
     def test_get_course_progress_list_required_fields(self, dashboard_api):
@@ -350,6 +372,8 @@ class TestGetCourseProgressList:
         for field in course_required_fields:
             assert field in course, f"course.{field} 필드가 없습니다"
     
+    @allure.id("D-추가")
+    @allure.story("과목 별 학습 현황 조회 (정상)")
     @allure.title("데이터 타입 확인")
     @allure.severity(allure.severity_level.NORMAL)
     def test_get_course_progress_list_data_types(self, dashboard_api):
@@ -393,13 +417,16 @@ class TestGetCourseProgressList:
         # 카운트 타입 검증 (정수)
         assert isinstance(first_course["submit_cnt"], int), "submit_cnt는 정수여야 합니다"
         assert isinstance(first_course["test_completed_cnt"], int), "test_completed_cnt는 정수여야 합니다"
-            
+    
+    @allure.id("D-추가")
+    @allure.story("과목 별 학습 현황 조회 (예외)")
     @allure.title("존재하지 않는 student_id 처리")
     @allure.severity(allure.severity_level.NORMAL)
     def test_get_course_progress_list_invalid_student_id(self, dashboard_api):
         """ 
         4. 존재하지 않는 student_id
         """
+        #TODO: 404 반환으로 변경하는 것이 더 나아보임"
         response = dashboard_api.get_course_progress_list(
             student_id=DashboardConstant.INVALID_STUDENT_ID,
             classroom_id=DashboardConstant.CLASSROOM_ID,
@@ -407,13 +434,14 @@ class TestGetCourseProgressList:
             count=5
         )
         
-        # 에러 또는 빈 배열
-        if response.status_code != 200:
-            assert response.status_code in [400, 404], f"예상: 400/404, 실제: {response.status_code}"
-        else:
-            data = response.json()
-            assert len(data) == 0, "존재하지 않는 학생의 데이터가 반환되었습니다"
-    
+        assert response.status_code == 200, f"예상: 200, 실제: {response.status_code}"
+        
+        data = response.json()
+        assert isinstance(data, list), "응답이 리스트 타입이어야 함"
+        assert len(data) == 0, f"빈 배열 예상, 실제 길이: {len(data)}"
+        
+    @allure.id("D-추가")
+    @allure.story("과목 별 학습 현황 조회 (예외)")
     @allure.title("음수 offset 값 처리")
     @allure.severity(allure.severity_level.NORMAL)
     def test_get_course_progress_list_negative_offset(self, dashboard_api):
@@ -427,8 +455,10 @@ class TestGetCourseProgressList:
             count=5
         )
         
-        assert response.status_code in [400, 422], f"예상: 400/422, 실제: {response.status_code}"
+        assert response.status_code == 422, f"예상: 422, 실제: {response.status_code}"
     
+    @allure.id("D-추가")
+    @allure.story("과목 별 학습 현황 조회 (예외)")
     @allure.title("count=0 처리")
     @allure.severity(allure.severity_level.NORMAL)
     def test_get_course_progress_list_zero_count(self, dashboard_api):
@@ -442,13 +472,15 @@ class TestGetCourseProgressList:
             count=0
         )
         
-        assert response.status_code in [400, 422], f"예상: 400/422, 실제: {response.status_code}"
+        assert response.status_code == 422, f"예상: 422, 실제: {response.status_code}"
         
 # =================== AI 진단 ====================
-@allure.feature("대시보드")
-@allure.story("AI 진단")
+@allure.epic("학습 대시보드")
+@allure.feature("AI 진단")
 class TestGetDiagnosis:
     
+    @allure.id("TC-DB-AI-001")
+    @allure.story("AI 진단 (정상)")
     @allure.title("AI 진단 전체 플로우 검증")
     @allure.severity(allure.severity_level.CRITICAL)
     def test_get_diagnosis_full_flow(self, dashboard_api):
