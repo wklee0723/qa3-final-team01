@@ -42,7 +42,7 @@ if not AUTH_TOKEN:
 __all__ = [
     "PROJECT_ROOT",
     "USER",
-    "AUTH_TOKEN"
+    "AUTH_TOKEN",
     "COMMON_HEADERS", "BoardConstant", "ORG_NAME"  # 유코치님 코드리뷰 피드백 반영(김나라)
 ]
 
