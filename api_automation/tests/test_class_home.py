@@ -8,15 +8,30 @@
 - 잘못된 student ID로 들어가는 케이스 (예외)
 - 잘못된 classroom_id로 들어가는 케이스 (예외)
 - 클래스 홈에서 2월 5일 일정(count:10) / 전체 일정(count:40)을 불러오기 (정상)
-- 비정상 일정 갯수(count) 테스트 (예외)
+- 비정상 일정 갯수(count:0,-1) 테스트 (예외)
 - 이어서 학습 버튼 클릭 - 퀴즈페이지 (정상)
 - 이어서 학습 버튼 클릭 - 잘못된 퀴즈 id (예외)
+- 클래스홈에서 '게시판 목록' 가져오기 (정상)
 
 """
 
 import pytest, allure
 from apis.class_home_api import ClassHomeAPI
-from utils.config import ClassHomeConstant
+# from utils.config import ClassHomeConstant
+from utils.constants import (
+    CLASSROOM_ID, 
+    CLASSHOME_STUDENT_ID,
+    INVALID_STUDENT_ID_CLASSHOME, 
+    INVALID_CLASSROOM_ID_CLASSHOME,
+    DT_START_GE, 
+    DT_START_LE, 
+    TS, MATERIAL_QUIZ_ID, 
+    INVALID_MATERIAL_QUIZ_ID,
+    FILTER_TITLE,
+    BOARD_LIST_SORT_BY,
+    BOARD_LIST_SKIP,
+    BOARD_LIST_COUNT  
+)
 
 @allure.epic("클래스 홈")
 @allure.feature("클래스 홈 API 테스트")
@@ -31,8 +46,8 @@ class TestClassHome:
     # ======= 사용자 이름 & 학습 진행률 받아오는 케이스 (정상) =========
     def test_get_name_and_learning_progress(self,student_api):
         response = student_api.get_name_and_learning_progress(
-            student_id = ClassHomeConstant.student_id,
-            classroom_id = ClassHomeConstant.classroom_id
+            student_id = CLASSHOME_STUDENT_ID,
+            classroom_id = CLASSROOM_ID
         )
 
         assert response.status_code == 200, f"상태 코드가 200이 아님, 실제값: {response.status_code}"
@@ -59,8 +74,8 @@ class TestClassHome:
     # ======= 잘못된 student ID로 들어가는 케이스 (예외)  =========
     def test_get_name_and_learning_progress_invalid_id(self,student_api):
         response = student_api.get_name_and_learning_progress(
-            student_id = ClassHomeConstant.invalid_student_id,
-            classroom_id = ClassHomeConstant.classroom_id
+            student_id = INVALID_STUDENT_ID_CLASSHOME,
+            classroom_id = CLASSROOM_ID
         )
 
         data = response.json()
@@ -69,15 +84,15 @@ class TestClassHome:
         # Student 데이터 중에서 account_id가 잘못돼서 생기는 409 오류인지 확인
         assert data["detail"].get("Student") == ["account_id"]
 
+
     @allure.id("추가예정")
     @allure.story("잘못된 classroom_id로 들어가는 케이스 (예외)")
     # ======= 잘못된 classroom_id로 들어가는 케이스 (예외)  =========
     def test_get_name_and_learning_progress_classroom_id(self,student_api):
         response = student_api.get_name_and_learning_progress(
-            student_id = ClassHomeConstant.student_id,
-            classroom_id = ClassHomeConstant.invalid_classroom_id
+            student_id = CLASSHOME_STUDENT_ID,
+            classroom_id = INVALID_CLASSROOM_ID_CLASSHOME
         )
-
         data = response.json()
         assert response.status_code == 409, f"상태 코드가 409가 아님, 실제값: {response.status_code}"
         assert data["code"] == "model_not_found" # DB에 데이터가 없음
@@ -92,12 +107,11 @@ class TestClassHome:
 
     def test_get_schedules_by_count(self,student_api, count_value):
         response = student_api.get_all_schedules(
-            classroom_id = ClassHomeConstant.classroom_id,
-            dt_start_ge = ClassHomeConstant.dt_start_ge,
-            dt_start_le = ClassHomeConstant.dt_start_le,
+            classroom_id = CLASSROOM_ID,
+            dt_start_ge = DT_START_GE,
+            dt_start_le = DT_START_LE,
             count = count_value
         )
-
         assert response.status_code == 200, f"상태 코드가 200가 아님, 실제값: {response.status_code}"
         data = response.json()
         assert len(data) > 0, "일정 데이터가 없음"
@@ -116,46 +130,38 @@ class TestClassHome:
         assert isinstance(first_schedule["dt_end"], str), "종료날짜가 'str' 형태가 아님"
         assert isinstance(first_schedule["summary"], str), "과목이름이 'str' 형태가 아님"
 
-
-    # TODO : 상태코드 수정예정
     @allure.id("추가예정")
     @allure.story("비정상 일정 갯수(count) 테스트 (예외)")
     # ======= 비정상 일정 갯수(count) 테스트 (예외) =========
     @pytest.mark.parametrize("count_value, expected_status", [
-        (0, 200), # count=0, 200처리되지만 빈배열 [] 
+        (0, 409), # count=0, 409 에러
         (-1, 409) # count=-1, 409 에러
     ])
 
     def test_get_schedules_invalid_count(self,student_api, count_value, expected_status): 
         response = student_api.get_all_schedules(
-            classroom_id = ClassHomeConstant.classroom_id,
-            dt_start_ge = ClassHomeConstant.dt_start_ge,
-            dt_start_le = ClassHomeConstant.dt_start_le,
+            classroom_id = CLASSROOM_ID,
+            dt_start_ge = DT_START_GE,
+            dt_start_le = DT_START_LE,
             count = count_value
         )
 
-        assert response.status_code == expected_status, f"count {count_value} 요청 시 {expected_status}를 기대했으나 {response.status_code}가 옴"
-
-        if expected_status == 200:
-            data = response.json()
-            assert len(data) == 0, f"data가 빈 배열이 아님"
-
-        elif expected_status == 409:
-            data = response.json()
-            assert response.status_code == 409, f"상태 코드가 409가 아님, 실제값: {response.status_code}"
-            # 에러코드 확인
-            assert data.get("code") == "elice_calendar_unexpected_result"
-            # detail 내부의 상태값이 500(서버에러)인지 확인
-            assert data["detail"]["status_code"] == 500
-
+        assert response.status_code == expected_status, f"상태코드가 {expected_status}가 아님, 실제값: {response.status_code}"
+        data = response.json()
     
+        # 비정상적인(무의미한) 요청 (논리오류 - 422)
+        assert data["detail"]["status_code"] == 422 
+        inner_detail = data["detail"]["resp_json"]["detail"]
+        # 설정된 값(1)보다 크거나 같지 않음
+        assert inner_detail["type"] == "value_error.number.not_ge"
+
     @allure.id("추가예정")
     @allure.story("이어서 학습 버튼 클릭 - 퀴즈페이지 (정상)")
     # ======= 이어서 학습 버튼 클릭 - 퀴즈페이지 (정상) =========
     def test_continue_learning(self,student_api): 
         response = student_api.get_continue_learning(
-            ts = ClassHomeConstant.ts,
-            material_quiz_id = ClassHomeConstant.material_quiz_id
+            ts = TS,
+            material_quiz_id = MATERIAL_QUIZ_ID
         )
 
         assert response.status_code == 200, f"상태 코드가 200가 아님, 실제값: {response.status_code}"
@@ -189,8 +195,8 @@ class TestClassHome:
     # ======= 이어서 학습 버튼 클릭 - 잘못된 퀴즈 id (예외) =========
     def test_continue_learning_invalid_quizid(self,student_api): 
         response = student_api.get_continue_learning(
-            ts = ClassHomeConstant.ts,
-            material_quiz_id = ClassHomeConstant.invalid_material_quiz_id
+            ts = TS,
+            material_quiz_id = INVALID_MATERIAL_QUIZ_ID
         )
 
         # 상태 코드는 성공(200), body 안에 status_code가 409로 돼있음
@@ -203,15 +209,15 @@ class TestClassHome:
 
     # TODO : 개발 중 ..
     @allure.id("추가예정")
-    @allure.story(" 클래스홈에서 '게시판 목록' 가져오기 (정상)")
+    @allure.story("클래스홈에서 '게시판 목록' 가져오기 (정상)")
     # ======= 클래스홈에서 '게시판 목록' 가져오기 (정상) =========
     def test_get_classhome_board_list(self,student_api): 
         response = student_api.get_classhome_board_list(
-            classroom_id = ClassHomeConstant.classroom_id,
-            filter_title = ClassHomeConstant.filter_title,
-            board_list_sort_by = ClassHomeConstant.board_list_sort_by,
-            board_list_skip = ClassHomeConstant.board_list_skip ,
-            board_list_count = ClassHomeConstant.board_list_count
+            classroom_id = CLASSROOM_ID,
+            filter_title = FILTER_TITLE,
+            board_list_sort_by = BOARD_LIST_SORT_BY,
+            board_list_skip =   BOARD_LIST_SKIP,  
+            board_list_count = BOARD_LIST_COUNT
         )
 
         assert response.status_code == 200, f"상태 코드가 200가 아님, 실제값: {response.status_code}"
