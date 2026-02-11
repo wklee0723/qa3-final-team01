@@ -1,7 +1,7 @@
 """
 파일명: test_class_home.py
 작성자: 박예진
-작성일: 26/2/4 (최종 수정일 : 26/2/9)
+작성일: 26/2/4 (최종 수정일 : 26/2/11)
 대분류: 클래스 홈 페이지
 목적: 
 - 사용자 이름 & 학습 진행률 받아오는 API 테스트 (정상)
@@ -11,13 +11,13 @@
 - 비정상 일정 갯수(count:0,-1) 테스트 (예외)
 - 이어서 학습 버튼 클릭 - 퀴즈페이지 (정상)
 - 이어서 학습 버튼 클릭 - 잘못된 퀴즈 id (예외)
-- 클래스홈에서 '게시판 목록' 가져오기 (정상)
+- 클래스 홈에서 '게시판 목록' 가져오기 (정상)
+
 
 """
 
 import pytest, allure
 from apis.class_home_api import ClassHomeAPI
-# from utils.config import ClassHomeConstant
 from utils.constants import (
     CLASSROOM_ID, 
     CLASSHOME_STUDENT_ID,
@@ -207,7 +207,7 @@ class TestClassHome:
         assert data["_result"]["status_code"] == 409
         assert data["fail_code"] == "not_found_lecture_page"
 
-    # TODO : 개발 중 ..
+
     @allure.id("추가예정")
     @allure.story("클래스홈에서 '게시판 목록' 가져오기 (정상)")
     # ======= 클래스홈에서 '게시판 목록' 가져오기 (정상) =========
@@ -222,6 +222,43 @@ class TestClassHome:
 
         assert response.status_code == 200, f"상태 코드가 200가 아님, 실제값: {response.status_code}"
         data = response.json()
+
+        # 필수 필드 검증 (게시글이 있을 때, 0번째 임의의 데이터를 추출)
+        if len(data) > 0:
+            first_post = data[0]  
+            
+            assert "user" in first_post, "user 정보가 없음"
+            user_info = first_post["user"]
+            assert "fullname" in user_info, "user 이름이 없음"
+            assert "board_id" in first_post, "게시물 id가 없음"
+            assert "title" in user_info, "게시글 제목이 없음"
+            assert "content" in user_info, "게시글 내용이 없음"
+            assert "like_count" in user_info, "게시글 좋아요가 없음"
+            assert "created" in user_info, "게시글 작성시간이 없음"
+
+            # 타입 검증
+            assert isinstance(user_info.get("fullname"), str), "user 이름이 str이 아님"
+            assert isinstance(first_post["board_id"], int), "게시물 id가 숫자가 아님"
+            assert isinstance(first_post["title"], str), "게시글 제목이 문자열이 아님"
+            assert isinstance(first_post["content"], str), "게시글 내용이 문자열이 아님"
+            assert isinstance(first_post["like_count"], int), "게시글 좋아요가 숫자가 아님"
+            assert isinstance(first_post["created"], str), "게시글 작성시간이 문자열이 아님"
+
+            # 값 검증
+            assert len(first_post["title"]) > 0, "게시글 제목이 비어있음"
+            assert len(first_post["content"]) > 0, "게시글 내용이 비어있음"
+            assert first_post["like_count"] >= 0, "좋아요 수가 음수임"
+  
+
+   
+
+
+        
+
+
+  
+
+
 
 
 
