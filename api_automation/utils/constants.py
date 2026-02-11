@@ -79,4 +79,4 @@ INVALID_SCHEDULE_ID = "ksh_invalid_test_999"
 # 🔹 SANDBOX(부하테스트)
 # =========================================================
 LECTURE_ID = 6658973
-MATERIAL_QUIZ_ID = 54716206
+LOAD_MATERIAL_QUIZ_ID = 54716206

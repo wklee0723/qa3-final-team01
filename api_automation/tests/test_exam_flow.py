@@ -75,7 +75,7 @@ class TestExamFlow:
     @allure.story("시험 응시 시나리오")
     @allure.title("4. 시험 제출")
     def test_post_add(self, exam_api):
-        response = exam_api.post_exam_add(MATERIAL_QUIZ_ID)
+        response = exam_api.post_exam_add(LOAD_MATERIAL_QUIZ_ID)
         status = response.json().get("_result", {}).get("status")
         assert status == "ok"
         #print(response.json())
