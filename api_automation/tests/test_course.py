@@ -20,7 +20,8 @@ import allure
 def course_api(api_client):
     return CourseApi(api_client)
 
-@allure.feature("학습과목 API")
+@allure.epic("학습 과목")
+@allure.feature("학습 과목 API")
 class TestCourseFlow:
     #CLASSROOM_ID = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
     #COURSE_ID = 768575
@@ -36,6 +37,7 @@ class TestCourseFlow:
         ]
     )
     # 학습과목 조회
+    @allure.id("TC-SS-01")
     @allure.story("학습과목 조회")
     @allure.title("학습과목 조회 테스트 - {classroom_id} => {expected_status}")
     def test_get_classroom_courses_success(self, course_api, classroom_id, expected_status):
@@ -57,6 +59,7 @@ class TestCourseFlow:
         ]
     )
     # 클래스 정보 조회
+    @allure.id("TC-SS-02")
     @allure.story("클래스 정보 조회")
     @allure.title("클래스 정보 조회 테스트 - {course_id} => {expected_status}")
     def test_get_course_by_id_success(self, course_api, course_id, expected_status):
@@ -77,6 +80,7 @@ class TestCourseFlow:
         ]
     )     
     # 엘리스 과목 조회
+    @allure.id("TC-SS-01")
     @allure.story("엘리스 과목 조회")
     @allure.title("엘리스 과목 조회 테스트 - {course_id} => {expected_status}")
     def test_get_elice_course_by_id(self, course_api, course_id, expected_status):
