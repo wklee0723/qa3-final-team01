@@ -13,7 +13,7 @@
 import pytest
 from utils.api_client import ApiClient
 from apis.exam_api import ExamApi
-from utils.constants import CLASSROOM_ID, COURSE_ID, LECTURE_ID, MATERIAL_QUIZ_ID
+from utils.constants import CLASSROOM_ID, COURSE_ID, LECTURE_ID, LOAD_MATERIAL_QUIZ_ID
 import allure
 
 
