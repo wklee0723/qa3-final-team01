@@ -26,7 +26,7 @@ def schedule_api(api_client):
 
 class TestSchedule:
 
-    @allure.id("SCH-01") #no
+    @allure.id("TC-SCH-01") #no
     @allure.feature("수업 일정 조회")#중분류
     @allure.story("전체 일정 조회")#기능
     @allure.title("[정상] classroom_id를 사용해 캘린더에 있는 모든 수업 일정 정보 조회")#시나리오
@@ -52,7 +52,7 @@ class TestSchedule:
                 allure.attach(data[0]['summary'], name="첫 번째 일정 요약",attachment_type=allure.attachment_type.TEXT)
 
 
-    @allure.id("SCH-02") #no
+    @allure.id("TC-SCH-02") #no
     @allure.feature("수업 일정 조회")#중분류
     @allure.story("특정 날짜 일정 조회")#기능
     @allure.title("[정상] 특정 날짜 입력하여 수업 일정 요소 필터링")#시나리오
@@ -77,7 +77,7 @@ class TestSchedule:
             with allure.step(f"일정 확인: {schedule['summary']}"):
                 pass
 
-    @allure.id("SCH-03") #no
+    @allure.id("TC-SCH-03") #no
     @allure.feature("강의실 참여")#중분류
     @allure.story("강의실 입장")#기능
     @allure.title("[정상] lectureroom_id를 이용해 강의실 참가 테스트")#테스트시나리오
@@ -93,7 +93,7 @@ class TestSchedule:
             assert data["lectureroom"]["id"] == room_id
             allure.attach(data['lectureroom']['title'], name="입장한 강의실 이름",attachment_type=allure.attachment_type.TEXT)
     
-    @allure.id("SCH-04") #no
+    @allure.id("TC-SCH-04") #no
     @allure.feature("강의실 참여")#중분류
     @allure.story("강의실 입장")
     @allure.title("[예외] 강의실 중복 입장 체크")
@@ -107,7 +107,7 @@ class TestSchedule:
             allure.attach(str(resp2.status_code), name="2차 시도 응답 코드",attachment_type=allure.attachment_type.TEXT)
             assert resp2.status_code == 409, f"⚠️ 서버가 중복 입장을 허용하고 있음 (결과: {resp2.status_code})"
 
-    @allure.id("SCH-05") #no
+    @allure.id("TC-SCH-05") #no
     @allure.feature("수업 일정 조회")#중분류        
     @allure.story("수업 일정 조회")#기능
     @allure.title("[예외] 유효하지 않은 classroom_ID를 넣어 조회")#테스트 시나리오
@@ -129,7 +129,7 @@ class TestSchedule:
             except:
                 allure.attach("JSON 파싱 불가", name="상세")
 
-    @allure.id("SCH-06") #no
+    @allure.id("TC-SCH-06") #no
     @allure.feature("수업 일정 조회")#중분류
     @allure.story("수업 일정 조회")#기능
     @allure.title("[예외] 필수 파라미터 누락시켜서 수업 일정 조회 테스트")#테스트 시나리오
@@ -148,7 +148,7 @@ class TestSchedule:
                     target_param = error['loc'][-1]
                     allure.attach(error['msg'], name=f"누락된 필드: {target_param}",attachment_type=allure.attachment_type.TEXT)
 
-    @allure.id("SCH-07") #no
+    @allure.id("TC-SCH-07") #no
     @allure.feature("수업 일정 조회")#중분류
     @allure.story("수업 일정 조회")#기능
     @allure.title("[예외] 시작/종료 날짜 뒤집어 수업 일정 조회 요청 보내기")#테스트 시나리오
