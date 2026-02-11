@@ -11,6 +11,7 @@
 import pytest
 from utils.api_client import ApiClient
 from apis.course_api import CourseApi
+from utils.constants import CLASSROOM_ID, COURSE_ID
 import allure
 
 
@@ -21,8 +22,8 @@ def course_api(api_client):
 
 @allure.feature("학습과목 API")
 class TestCourseFlow:
-    CLASSROOM_ID = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
-    COURSE_ID = 768575
+    #CLASSROOM_ID = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
+    #COURSE_ID = 768575
 
     # 학습과목 조회 parametrize   
     @pytest.mark.parametrize(
@@ -49,10 +50,10 @@ class TestCourseFlow:
     @pytest.mark.parametrize(
         "course_id, expected_status",
         [
-            (768575, 200),    # 정상
+            (COURSE_ID, 200),    # 정상
             (None, 400),      # course_id 없음
             ("", 400),        # 빈 값
-            (7685750000, 400) # 긴 값
+            (COURSE_ID+"0000", 400) # 긴 값
         ]
     )
     # 클래스 정보 조회
@@ -69,10 +70,10 @@ class TestCourseFlow:
     @pytest.mark.parametrize(
         "course_id, expected_status",
         [
-            (768575, 200),    # 정상
+            (COURSE_ID, 200),    # 정상
             (None, 422),      # course_id 없음, 요청은 잘 만들어졌지만, 문법 오류로 인하여 따를 수 없습니다.
             ("", 522),        # 빈 값,  Connection timed out
-            (7685750000, 500) # 긴 값, 서버가 처리 방법을 모르는 상황이 발생했습니다. 서버는 아직 처리 방법을 알 수 없습니다.
+            (COURSE_ID+"0000", 500) # 긴 값, 서버가 처리 방법을 모르는 상황이 발생했습니다. 서버는 아직 처리 방법을 알 수 없습니다.
         ]
     )     
     # 엘리스 과목 조회
