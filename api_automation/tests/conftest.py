@@ -1,38 +1,35 @@
 import pytest
-from utils.api_client import ApiClient
-from api_automation.utils.config import COMMON_HEADERS  ##유승수코치님 피드백 반영
+import os
+import sys
+
+# 1. 현재 파일(conftest.py)의 위치를 기준으로 api_automation 폴더를 찾아서 패스에 추가
+# 이 작업이 성공해야 apis, utils 폴더를 인식합니다.
+current_dir = os.path.dirname(os.path.abspath(__file__)) # tests 폴더
+base_dir = os.path.abspath(os.path.join(current_dir, "..")) # api_automation 폴더
+
+if base_dir not in sys.path:
+    sys.path.insert(0, base_dir)
+
+# 2. 임포트 시도 (나나님 폴더명인 'apis' 사용)
+try:
+    from apis.board_api import BoardApi
+    from apis.board_actions_api import BoardActionsApi
+    from apis.dashboard_api import DashboardApi # 은영님 대시보드
+    from utils.api_client import ApiClient
+except ImportError as e:
+    print(f"\n[DEBUG] 현재 sys.path: {sys.path}")
+    print(f"\n[ERROR] 임포트 실패! 폴더명이나 __init__.py를 확인하세요: {e}")
+    raise
 
 @pytest.fixture(scope="session")
 def api_client():
-    """
-    테스트 전체에서 재사용되는 API 클라이언트
-    """
+    """테스트 전체에서 재사용되는 API 클라이언트"""
     return ApiClient()
 
-
-
-
-
-
-
-
-#===== 채은영 ======
-
-# tests/conftest.py
-from apis.dashboard_api import DashboardApi
-
+# ===== 채은영 (대시보드) =====
 @pytest.fixture(scope="session")
 def dashboard_api(api_client):
-    """
-    Dashboard API 테스트용 fixture
-    
-    개념:
-    - dashboard_api를 만들 때 위의 api_client를 자동으로 받아옴
-    -dashboard_api를 간편하게 사용 가능
-    """
     return DashboardApi(api_client)
-
-
 
 # ===== 김나라 (게시판) ===== 
 @pytest.fixture(scope="function")
@@ -48,6 +45,6 @@ def board_actions_api(api_client):
 @pytest.fixture(scope="session", autouse=True)
 def setup_test_environment():
     """테스트 시작/종료 로그 출력"""
-    print("\n[INFO] 게시판 API 자동화 테스트를 시작합니다. (작성자: NARA)")
+    print("\n[INFO] 게시판 API 자동화 테스트를 시작합니다. (작성자: 김나라 / 2026.02.11)")
     yield
     print("\n[INFO] 모든 테스트가 완료되었습니다.")

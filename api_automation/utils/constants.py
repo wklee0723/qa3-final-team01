@@ -41,12 +41,20 @@ TS = 1770626790391
 # 🔹 게시판
 # =========================================================
 
+# [기본 정보]
+CLASSROOM_ID = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
 ARTICLE_ID = "67214"
 COMMENT_ID = "38126"
 
+# [타인 권한 테스트용] 
+OTHER_ARTICLE_ID = "67446"
+OTHER_COMMENT_ID = "38269"
+
+# [네거티브 테스트용]
 INVALID_ARTICLE_ID = "0"
 NON_EXISTENT_ID = "99999999"
 
+# [목록 조회 및 필터 설정] 
 FILTER_TITLE = "%25%25"
 BOARD_LIST_SORT_BY = "created_desc"
 BOARD_LIST_SKIP = 0
@@ -79,4 +87,4 @@ INVALID_SCHEDULE_ID = "ksh_invalid_test_999"
 # 🔹 SANDBOX(부하테스트)
 # =========================================================
 LECTURE_ID = 6658973
-MATERIAL_QUIZ_ID = 54716206
+LOAD_MATERIAL_QUIZ_ID = 54716206
