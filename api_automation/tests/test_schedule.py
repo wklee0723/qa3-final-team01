@@ -1,7 +1,7 @@
 import pytest
 import allure
 from apis.schedule_api import SchedulesApi
-from utils.config import Schedule
+from utils.constants import CLASSROOM_ID,DT_START_GE,DT_START_LE,INVALID_ARTICLE_ID,SCHEDULE_COUNT
 
 @pytest.fixture
 def schedule_api(api_client):
@@ -17,10 +17,10 @@ class TestSchedule:
     def test_get_schedules(self, schedule_api):
         with allure.step("모든 수업 일정 정보 조회 API 호출"):
             response = schedule_api.schedule_get_imformation(
-                classroom_id = Schedule.classroom_id,
-                dt_start_ge = Schedule.dt_start_ge,
-                dt_start_le = Schedule.dt_start_le,
-                count = Schedule.count
+                classroom_id = CLASSROOM_ID,
+                dt_start_ge = DT_START_GE,
+                dt_start_le = DT_START_LE,
+                count = SCHEDULE_COUNT
             )
         
         with allure.step("응답 코드 및 데이터 형식 검증"):
@@ -40,10 +40,10 @@ class TestSchedule:
     def test_print_today_schedules(self, schedule_api):
         with allure.step("전체 일정 조회"):
             response = schedule_api.schedule_get_imformation(
-                classroom_id = Schedule.classroom_id,
-                dt_start_ge = Schedule.dt_start_ge,
-                dt_start_le = Schedule.dt_start_le,
-                count = Schedule.count
+                classroom_id = CLASSROOM_ID,
+                dt_start_ge = DT_START_GE,
+                dt_start_le = DT_START_LE,
+                count = SCHEDULE_COUNT
             )
             all_schedules = response.json()
         
@@ -87,13 +87,14 @@ class TestSchedule:
     @allure.story("예외 케이스")
     @allure.title("[예외] 유효하지 않은 강의실 ID 조회")
     def test_get_schedules_invalid_id(self, schedule_api):
-        invalid_id = Schedule.invalid_id 
+        invalid_id = INVALID_ARTICLE_ID
         with allure.step(f"유효하지 않은 ID({invalid_id})로 조회"):
             response = schedule_api.schedule_get_imformation(
-                classroom_id = Schedule.invalid_id,
-                dt_start_ge = Schedule.dt_start_ge,
-                dt_start_le = Schedule.dt_start_le,
-                count = Schedule.count)
+                classroom_id = INVALID_ARTICLE_ID,
+                dt_start_ge = DT_START_GE,
+                dt_start_le = DT_START_LE,
+                count = SCHEDULE_COUNT
+                )
             assert response.status_code != 200
 
         with allure.step("에러 메시지 확인"):
@@ -106,7 +107,7 @@ class TestSchedule:
     @allure.story("예외 케이스")
     @allure.title("[예외] 필수 파라미터 누락")
     def test_get_schedules_typo_param(self, schedule_api):
-        bad_params = {"classroom_id": Schedule.classroom_id}
+        bad_params = {"classroom_id": CLASSROOM_ID}
         with allure.step("필수 파라미터 누락된 요청 전송"):
             response = schedule_api.schedule_get_custom_params(bad_params)
             assert response.status_code == 422 
@@ -124,10 +125,10 @@ class TestSchedule:
     @allure.title("[예외] 시작/종료 날짜 뒤집기")
     def test_get_schedules_reversed_date(self, schedule_api):
         reversed_params = {
-            "classroom_id":Schedule.classroom_id,
-            "dt_start_ge" : Schedule.dt_start_le,
-            "dt_start_le" : Schedule.dt_start_ge,
-            "count" : Schedule.count
+            "classroom_id":CLASSROOM_ID,
+            "dt_start_ge" : DT_START_LE,
+            "dt_start_le" : DT_START_GE,
+            "count" : SCHEDULE_COUNT
         }
         with allure.step("날짜가 역전된 파라미터로 요청 전송"):
             response = schedule_api.schedule_get_custom_params(reversed_params)
