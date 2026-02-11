@@ -17,7 +17,7 @@ from utils.constants import CLASSROOM_ID
 def class_list_api(api_client):
     return ClassList(api_client)
 
-@allure.id("CLH-01") #no
+@allure.id("TC-CLH-01") #no
 @allure.feature("클래스 홈 API 테스트")#중분류
 @allure.story("학습 현황 정보 가져오기")#기능
 @allure.title("api 요청해 모든 학습 현황 데이터 조회")#테스트 시나리오
@@ -61,7 +61,7 @@ def test_get_learning_status_structure(class_list_api):
                     assert "[3기] 오리엔테이션" in course_info["title"]
 
 
-@allure.id("CLH-02") #no
+@allure.id("TC-CLH-02") #no
 @allure.feature("클래스 홈 API 테스트")#중분류
 @allure.story("학습 현황 정보 가져오기")#기능
 @allure.title("offset의 값을 바꾸어 1~4페이지의 학습 현황 정보 가져오기")#테스트 시나리오
