@@ -45,6 +45,6 @@ def board_actions_api(api_client):
 @pytest.fixture(scope="session", autouse=True)
 def setup_test_environment():
     """테스트 시작/종료 로그 출력"""
-    print("\n[INFO] 게시판 API 자동화 테스트를 시작합니다. (작성자: 나나)")
+    print("\n[INFO] 게시판 API 자동화 테스트를 시작합니다. (작성자: 김나라 / 2026.02.11)")
     yield
     print("\n[INFO] 모든 테스트가 완료되었습니다.")

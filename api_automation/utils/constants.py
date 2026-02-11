@@ -46,7 +46,7 @@ CLASSROOM_ID = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
 ARTICLE_ID = "67214"
 COMMENT_ID = "38126"
 
-# [타인 권한 테스트용] - 나나님이 새로 가져온 소중한 데이터!
+# [타인 권한 테스트용] 
 OTHER_ARTICLE_ID = "67446"
 OTHER_COMMENT_ID = "38269"
 
@@ -54,7 +54,7 @@ OTHER_COMMENT_ID = "38269"
 INVALID_ARTICLE_ID = "0"
 NON_EXISTENT_ID = "99999999"
 
-# [목록 조회 및 필터 설정] - 기존 원기님 규칙 유지
+# [목록 조회 및 필터 설정] 
 FILTER_TITLE = "%25%25"
 BOARD_LIST_SORT_BY = "created_desc"
 BOARD_LIST_SKIP = 0

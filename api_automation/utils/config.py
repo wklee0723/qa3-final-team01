@@ -43,8 +43,8 @@ __all__ = [
     "PROJECT_ROOT",
     "USER",
     "AUTH_TOKEN",
-    "COMMON_HEADERS", "BoardConstant", "ORG_NAME",  # 쉼표 추가 (김나라)
-    "BASE_CLASSROOM_URL", "BASE_REST_URL" # 쉼표 추가 (김나라)
+    "COMMON_HEADERS", "BoardConstant", "ORG_NAME",  # 쉼표 추가 (2026.02.11 /김나라)
+    "BASE_CLASSROOM_URL", "BASE_REST_URL" # 쉼표 추가 (2026.02.11 /김나라)
 ]
 
 print(f"[DEBUG] USER = {USER}")
@@ -116,7 +116,7 @@ class BoardConstant:
     invalid_article_id = "0" 
     non_existent_id = "99999999"
 
-    #  목록 조회 설정 추가(2026.02.11)
+    #  목록 조회 설정 추가(2026.02.11 /김나라)
     filter_title = "%%"
     board_list_sort_by = "created_desc"
     board_list_skip = 0

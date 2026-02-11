@@ -33,7 +33,7 @@ class BoardApi:
 
     def get_article_list(self, classroom_id=None, offset=0, count=10, filter_text=None):
         """
-        purpose: [실측] 게시글 목록 조회 (검색 및 페이징 대응)
+        purpose: [실측] 게시글 목록 조회 (검색 및 페이징 대응 - 2026.02.11)
         constant: cid, filter_text, offset, count
         """
         cid = classroom_id or CLASSROOM_ID
