@@ -43,7 +43,8 @@ class TestClassHome:
         return ClassHomeAPI(api_client)
 
     @allure.id("TC-CLH-03")
-    @allure.story("사용자 이름 & 학습 진행률 받아오는 케이스 (정상)")
+    @allure.story("사용자 정보 & 학습 진행률 조회")
+    @allure.title("사용자 이름 & 학습 진행률 받아오는 케이스 (정상)")
     # ======= 사용자 이름 & 학습 진행률 받아오는 케이스 (정상) =========
     def test_get_name_and_learning_progress(self,student_api):
         response = student_api.get_name_and_learning_progress(
@@ -71,7 +72,8 @@ class TestClassHome:
 
 
     @allure.id("TC-CLH-04")
-    @allure.story("잘못된 student ID로 들어가는 케이스 (예외)")
+    @allure.story("사용자 정보 & 학습 진행률 조회")
+    @allure.title("잘못된 student ID로 들어가는 케이스 (예외)")
     # ======= 잘못된 student ID로 들어가는 케이스 (예외)  =========
     def test_get_name_and_learning_progress_invalid_id(self,student_api):
         response = student_api.get_name_and_learning_progress(
@@ -87,7 +89,8 @@ class TestClassHome:
 
 
     @allure.id("TC-CLH-05")
-    @allure.story("잘못된 classroom_id로 들어가는 케이스 (예외)")
+    @allure.story("사용자 정보 & 학습 진행률 조회")
+    @allure.title("잘못된 classroom_id로 들어가는 케이스 (예외)")
     # ======= 잘못된 classroom_id로 들어가는 케이스 (예외)  =========
     def test_get_name_and_learning_progress_classroom_id(self,student_api):
         response = student_api.get_name_and_learning_progress(
@@ -102,6 +105,7 @@ class TestClassHome:
 
 
     @allure.id("TC-CLH-06")
+    @allure.story("오늘의 일정 조회")
     @allure.story("클래스 홈에서 2월 5일 일정(count:10) / 전체 일정(count:40)을 불러오기 (정상)")
     # ======= 클래스 홈에서 2월 5일 일정(count:10) / 전체 일정(count:40)을 불러오기 (정상) =========
     @pytest.mark.parametrize("count_value", [10, 40])
@@ -132,7 +136,8 @@ class TestClassHome:
         assert isinstance(first_schedule["summary"], str), "과목이름이 'str' 형태가 아님"
 
     @allure.id("TC-CLH-07")
-    @allure.story("비정상 일정 갯수(count) 테스트 (예외)")
+    @allure.story("오늘의 일정 조회")
+    @allure.title("비정상 일정 갯수(count) 테스트 (예외)")
     # ======= 비정상 일정 갯수(count) 테스트 (예외) =========
     @pytest.mark.parametrize("count_value, expected_status", [
         (0, 409), # count=0, 409 에러
@@ -157,7 +162,8 @@ class TestClassHome:
         # assert inner_detail["type"] == "value_error.number.not_ge"
 
     @allure.id("TC-CLH-08")
-    @allure.story("이어서 학습 버튼 클릭 - 퀴즈페이지 (정상)")
+    @allure.story("이어서 학습 기능")
+    @allure.title("이어서 학습 버튼 클릭 - 퀴즈페이지 (정상)")
     # ======= 이어서 학습 버튼 클릭 - 퀴즈페이지 (정상) =========
     def test_continue_learning(self,student_api): 
         response = student_api.get_continue_learning(
@@ -192,7 +198,8 @@ class TestClassHome:
         assert len(first_option["content"]) > 0, "퀴즈보기의 내용이 비어있음"
 
     @allure.id("TC-CLH-09")
-    @allure.story("이어서 학습 버튼 클릭 - 잘못된 퀴즈 id (예외)")
+    @allure.story("이어서 학습 기능")
+    @allure.title("이어서 학습 버튼 클릭 - 잘못된 퀴즈 id (예외)")
     # ======= 이어서 학습 버튼 클릭 - 잘못된 퀴즈 id (예외) =========
     def test_continue_learning_invalid_quizid(self,student_api): 
         response = student_api.get_continue_learning(
@@ -210,7 +217,8 @@ class TestClassHome:
 
 
     @allure.id("TC-CLH-10")
-    @allure.story("클래스 홈에서 '게시판 목록' 한 개의 페이지(count:10) 가져오기 (정상)")
+    @allure.story("게시판 목록 조회")
+    @allure.title("클래스 홈에서 '게시판 목록' 한 개의 페이지(count:10) 가져오기 (정상)")
     # ======= 클래스 홈에서 '게시판 목록' 가져오기 (정상) =========
     def test_get_classhome_board_list(self,student_api): 
         response = student_api.get_classhome_board_list(
@@ -251,7 +259,8 @@ class TestClassHome:
             assert first_post["like_count"] >= 0, "좋아요 수가 음수임"
 
     @allure.id("TC-CLH-11")
-    @allure.story("클래스 홈에서 게시글 0개(count:0), -1개(count:-1) 가져오기 (예외)")
+    @allure.story("게시판 목록 조회")
+    @allure.title("클래스 홈에서 게시글 0개(count:0), -1개(count:-1) 가져오기 (예외)")
     # ======= 클래스 홈에서 게시글 0개(count:0), -1개(count:-1) 가져오기 (예외) =========
     @pytest.mark.parametrize("count_value, expected_status", [
         (0, 200), # count=0, 200 [] 
@@ -281,7 +290,8 @@ class TestClassHome:
 
   
     @allure.id("TC-CLH-12")
-    @allure.story("오늘의 일정'에서 QR 체크인&체크아웃 (정상/예외)")
+    @allure.story("오늘의 일정 조회")
+    @allure.title("오늘의 일정'에서 QR 체크인&체크아웃 (정상/예외)")
     # ======= '오늘의 일정'에서 QR 체크인&체크아웃 (정상/예외) =========
     def test_get_classhome_qr_code(self,student_api): 
         # 현재 시각
