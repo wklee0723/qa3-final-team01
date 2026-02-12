@@ -106,7 +106,7 @@ class TestClassHome:
 
     @allure.id("TC-CLH-06")
     @allure.story("오늘의 일정 조회")
-    @allure.story("클래스 홈에서 2월 5일 일정(count:10) / 전체 일정(count:40)을 불러오기 (정상)")
+    @allure.title("클래스 홈에서 2월 5일 일정(count:10) / 전체 일정(count:40)을 불러오기 (정상)")
     # ======= 클래스 홈에서 2월 5일 일정(count:10) / 전체 일정(count:40)을 불러오기 (정상) =========
     @pytest.mark.parametrize("count_value", [10, 40])
 
