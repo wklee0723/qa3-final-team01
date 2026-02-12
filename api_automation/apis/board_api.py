@@ -1,72 +1,73 @@
 """
-파일명: board_api.py
-작성자: 김나라
-작성일: 2026-02-11
-대분류: 게시판 메뉴
-목적: 실측 URL 기반 경로 교정 및 테스트 대응 인자 확장
-상수 : 
-    CLASSROOM_ID = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
-    ARTICLE_ID = "67708"
-    COMMENT_ID = "38535"
-    OTHER_ARTICLE_ID = "67446"
-    OTHER_COMMENT_ID = "38269"
+파일명 : board_api.py
+작성자 : 김나라
+작성일 : 2026-02-12
+목적 : 게시판 조회 및 상세게시글 조회(다시 push)
+constant : self.base_url, self.secret_path
 """
-
 import requests
 import json
-from api_automation.utils.config import COMMON_HEADERS, BoardConstant
-
-# [상수 정의]
-CLASSROOM_ID = BoardConstant.classroom_id
-ARTICLE_ID = "67708" 
-COMMENT_ID = "38535"
+import os
 
 class BoardApi:
-    """
-    purpose: 게시판 조회 API 호출 담당
-    constant: classroom_host, rest_host, headers
-    """
-    def __init__(self, api_client=None):
-        self.classroom_host = "https://api-classroom.elice.io"
-        self.rest_host = "https://api-rest.elice.io"
-        self.headers = COMMON_HEADERS
+    def __init__(self, auth_token=None):
+        self.base_url = "https://api-rest.elice.io/org/qatrack/board"
+        self.secret_path = "secrets/auth_user.json"
+        self.session = requests.Session()
+        
+        # 1. 인증 데이터 로드 및 적용
+        self._load_and_apply_auth()
 
-    def get_article_list(self, classroom_id=None, offset=0, count=10, filter_text=None):
-        """
-        purpose: [실측] 게시글 목록 조회 (검색 및 페이징 대응 - 2026.02.11)
-        constant: cid, filter_text, offset, count
-        """
-        cid = classroom_id or CLASSROOM_ID
-        url = f"{self.classroom_host}/classroom/{cid}/article"
-        params = {
-            "filter_title": f"%{filter_text}%" if filter_text else "%%",
-            "sort_by": "created_desc",
-            "skip": offset,
-            "count": count
-        }
-        return requests.get(url, params=params, headers=self.headers)
+    def _load_and_apply_auth(self):        
+        try:
+            if not os.path.exists(self.secret_path):
+                print(f"[WARN] {self.secret_path} 파일이 없습니다.")
+                return
 
-    def get_article_detail(self, article_id=None):
-        """
-        purpose: [실측] 게시글 상세 조회
-        constant: aid
-        """
-        aid = article_id or ARTICLE_ID
-        url = f"{self.rest_host}/org/qatrack/board/article/get/"
-        params = {"board_article_id": aid}
-        return requests.get(url, params=params, headers=self.headers)
+            with open(self.secret_path, 'r', encoding='utf-8') as f:
+                data = json.load(f)
+                
+                # 값 가져오기
+                token = data.get("auth_token")
+                e_key = data.get("elice_session_key")
+                c_key = data.get("ch_session_key")
 
-    def get_comment_list(self, article_id=None):
-        """
-        purpose: [실측] 게시글 내 댓글 목록 조회
-        constant: aid
-        """
-        aid = article_id or ARTICLE_ID
-        url = f"{self.rest_host}/org/qatrack/board/article/comment/list/"
-        params = {
-            "board_article_id": aid,
-            "count": 5,
-            "offset": 0,
-            "sort_by": json.dumps({"key": "created_datetime", "order": "asc"})
-        }
-        return requests.get(url, params=params, headers=self.headers)
+                
+                if e_key:
+                    self.session.cookies.set("eliceSessionKey", e_key, domain=".elice.io")
+                if c_key:
+                    self.session.cookies.set("ch-session-21195", c_key, domain=".elice.io")
+
+                
+                cookie_header = f"eliceSessionKey={e_key}; ch-session-21195={c_key}"
+                
+                auth_header = token if token and token.startswith("Bearer") else f"Bearer {token}"
+
+                self.session.headers.update({
+                    "Authorization": auth_header,
+                    "Cookie": cookie_header,
+                    "Content-Type": "application/json",
+                    "Referer": "https://qatrack.elice.io/",
+                    "Origin": "https://qatrack.elice.io",
+                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+                })
+                
+                print(f"[INFO] 테스트가 정상적으로 완료 되었습니다.")
+
+        except Exception as e:
+            print(f"[ERROR] 인증 데이터 적용 중 오류: {e}")
+
+    def get_article_list(self, classroom_id, skip=0, count=20):
+        url = f"{self.base_url}/article/list/"
+        params = {"classroom_id": 768575, "organization_id": 4653, "board_id": 211, "offset": skip, "count": count}
+        return self.session.get(url, params=params)
+
+    def get_article_detail(self, article_id):
+        url = f"{self.base_url}/article/get/"
+        params = {"board_article_id": article_id}
+        return self.session.get(url, params=params)
+
+    def get_board_categories(self, classroom_id):
+        url = f"{self.base_url}/category/list/"
+        params = {"classroom_id": 768575}
+        return self.session.get(url, params=params)

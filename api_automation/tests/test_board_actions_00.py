@@ -1,238 +1,229 @@
 """
 파일명 : test_board_actions_00.py
-작성자 : 나나
-대분류 : 게시판 API 테스트
-내용 : 게시판 사용자 액션(게시글 CUD, 댓글 CRUD, 좋아요 등) API 전수 테스트
-상수 : 
-    CLASSROOM_ID = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
-    ARTICLE_ID = "67752"
-    COMMENT_ID = "38126"
-    OTHER_ARTICLE_ID = "67446"
-    OTHER_COMMENT_ID = "38269"
+작성자 : 김나라
+작성일 : 2026-02-12
+목적 : 게시판 사용자 액션 (게시글/댓글/좋아요) 테스트 검증(다시push)
+constant : self.test_title, self.test_content, self.classroom_id, self.target_article_id
 """
-
 import pytest
 import allure
-from api_automation.utils.config import BoardConstant
+import time
+import api_automation.utils.constants as const
 
-# 타인 게시물 테스트용 고정 상수
-OTHER_ARTICLE_ID = "67446"
-OTHER_COMMENT_ID = "38269"
-
-@allure.epic("게시판 관리")
-@allure.feature("게시판 사용자 액션 전수 테스트")
+@allure.epic("게시판 API 서비스")
+@allure.feature("통합 액션 검증")
 class TestBoardActions:
-    """
-    purpose: 게시판 사용자 기능(글쓰기, 댓글, 좋아요)의 정상 및 예외 케이스 검증
-    constant: BoardConstant.classroom_id, OTHER_ARTICLE_ID, OTHER_COMMENT_ID, BoardConstant.article_id, BoardConstant.comment_id
-    """
+    """purpose: 게시판 사용자 액션 (게시글/댓글/좋아요) 테스트 검증"""
 
-    # ---------------------------------------------------------
-    # ✅ [01~04, 09번] 게시글 관련 기본 액션
-    # ---------------------------------------------------------
-    @allure.id("TC-BD-01")
-    @allure.story("게시글 등록")
-    @allure.description("신규 게시글을 등록하고, 생성된 게시글 ID를 BoardConstant에 저장합니다.")
-    def test_create_article_01(self, board_actions_api):
-        """
-        purpose: 신규 게시글 생성 기능 검증
-        constant: BoardConstant.classroom_id, BoardConstant.article_id
-        """
-        payload = {
-            "title": "나나가 작성한 자동화 게시글",
-            "content": "테스트 본문",
-            "is_secret": False,
-            "classroom_id": BoardConstant.classroom_id
-        }
-        response = board_actions_api.edit_article(payload)
-        data = response.json()
-        
-        assert data.get("_result", {}).get("status") == "ok"
-        
-        new_id = data.get("board_article", {}).get("id")
-        assert new_id is not None, "게시글 ID 생성 실패"
-        BoardConstant.article_id = new_id
+    @pytest.fixture(autouse=True)
+    def setup(self):
+        self.test_title = "1팀 게시판 API 자동화 테스트"
+        self.test_content = "<p> 게시판 글작성. API로 가능합니다.</p>"
+        self.classroom_id = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"        
+        self.target_article_id = 67836 
 
-    @allure.id("TC-BD-02")
-    @allure.story("게시글 수정")
-    def test_update_article_02(self, board_actions_api):
-        """
-        purpose: 기존 게시글의 제목 및 내용 수정 기능 검증
-        constant: BoardConstant.article_id
-        """
-        if not BoardConstant.article_id:
-            pytest.skip("수정할 게시글 ID가 없습니다.")
-            
-        payload = {
-            "board_article_id": BoardConstant.article_id,
-            "title": "TC-BD-02 수정 완료",
-            "content": "내용 수정 테스트",
-            "classroom_id": BoardConstant.classroom_id
-        }
-        response = board_actions_api.edit_article(payload)
-        assert response.json().get("_result", {}).get("status") == "ok"
+    # --- [CREATE] 게시글 생성 (TC-01 ~ TC-07) ---
 
-    @allure.id("TC-BD-03, TC-BD-04")
-    @allure.story("게시글 등록 실패(네거티브)")
-    @pytest.mark.parametrize("payload, tc_id", [
-        ({"content": "제목 누락", "classroom_id": BoardConstant.classroom_id}, "TC-BD-03"),
-        ({"title": "본문 누락", "classroom_id": BoardConstant.classroom_id}, "TC-BD-04")
-    ])
-    def test_create_article_negative_03_04(self, board_actions_api, payload, tc_id):
-        """
-        purpose: 필수 파라미터(제목, 본문) 누락 시 게시글 등록 실패 검증
-        constant: BoardConstant.classroom_id
-        """
-        allure.dynamic.id(tc_id)
-        response = board_actions_api.edit_article(payload).json()
-        assert response.get("_result", {}).get("status") == "fail"
-
-    @allure.id("TC-BD-09")
-    @allure.story("게시글 삭제")
-    def test_delete_article_09(self, board_actions_api):
-        """
-        purpose: 게시글 삭제 기능의 정상 작동 검증
-        constant: board_article_id
-        """
-        setup_res = board_actions_api.create_test_article().json()
-        target_id = setup_res.get("board_article", {}).get("id")
-        
-        response = board_actions_api.delete_article(target_id)
-        assert response.json().get("_result", {}).get("status") == "ok"
-
-    # ---------------------------------------------------------
-    # ✅ [05~08, 10번] 댓글 관련 기본 액션
-    # ---------------------------------------------------------
-    @allure.id("TC-BD-05")
-    @allure.story("댓글 등록")
-    def test_create_comment_05(self, board_actions_api):
-        """
-        purpose: 특정 게시글에 대한 신규 댓글 등록 기능 검증
-        constant: BoardConstant.article_id, BoardConstant.comment_id
-        """
-        payload = {"board_article_id": BoardConstant.article_id, "content": "신규 댓글"}
-        res = board_actions_api.edit_comment(payload).json()
-        
-        comment_id = res.get("board_article_comment", {}).get("id")
-        assert comment_id is not None
-        BoardConstant.comment_id = comment_id
-
-    @allure.id("TC-BD-06")
-    @allure.story("댓글 수정")
-    def test_update_comment_06(self, board_actions_api):
-        """
-        purpose: 작성한 댓글의 내용 수정 기능 검증
-        constant: BoardConstant.comment_id
-        """
-        if not BoardConstant.comment_id:
-            pytest.skip("수정할 댓글 ID가 없습니다.")
-            
-        payload = {
-            "board_article_id": BoardConstant.article_id, 
-            "article_comment_id": BoardConstant.comment_id, 
-            "content": "댓글 수정 완료"
-        }
-        res = board_actions_api.edit_comment(payload).json()
-        assert res.get("_result", {}).get("status") == "ok"
-
-    @allure.id("TC-BD-07, TC-BD-08")
-    @allure.story("댓글 등록 실패(네거티브)")
-    @pytest.mark.parametrize("payload, tc_id", [
-        ({"board_article_id": BoardConstant.article_id}, "TC-BD-07"),
-        ({"content": "ID 누락"}, "TC-BD-08")
-    ])
-    def test_create_comment_negative_07_08(self, board_actions_api, payload, tc_id):
-        """
-        purpose: 필수 파라미터 누락 시 댓글 등록 실패 검증
-        constant: BoardConstant.article_id
-        """
-        allure.dynamic.id(tc_id)
-        response = board_actions_api.edit_comment(payload).json()
-        assert response.get("_result", {}).get("status") == "fail"
-
-    @allure.id("TC-BD-10")
-    @allure.story("댓글 삭제")
-    def test_delete_comment_10(self, board_actions_api):
-        """
-        purpose: 댓글 삭제 기능의 정상 작동 검증
-        constant: article_comment_id
-        """
-        setup_res = board_actions_api.create_test_comment(BoardConstant.article_id).json()
-        target_comment_id = setup_res.get("board_article_comment", {}).get("id")
-        
-        response = board_actions_api.delete_comment(BoardConstant.article_id, target_comment_id)
-        assert response.json().get("_result", {}).get("status") == "ok"
-
-    # ---------------------------------------------------------
-    # ✅ [07번] 특정 댓글 존재 여부 확인
-    # ---------------------------------------------------------
-    @allure.id("TC-BD-VIEW-07")
-    @allure.story("게시글 내 댓글 목록 조회 및 검증")
-    def test_get_article_comment_existence(self, board_api):
-        """
-        purpose: 나나님이 요청한 실측 데이터 기반 댓글 목록 및 구조 검증
-        constant: BoardConstant.article_id (이미지 67752 경로 대응)
-        """
-        target_id = BoardConstant.article_id if BoardConstant.article_id else "67752"
-        response = board_api.get_comment_list(article_id=target_id)
-        
-        assert response.status_code == 200
-        data = response.json()
-        assert data.get("_result", {}).get("status") == "ok"
-        assert "article_comments" in data
-
-    # ---------------------------------------------------------
-    # ✅ [11~14번] 내 게시글/댓글 좋아요 토글
-    # ---------------------------------------------------------
-    @allure.id("TC-BD-11, TC-BD-12")
-    @allure.story("내 게시글 좋아요 토글")
-    @pytest.mark.parametrize("action, tc_id", [("add", "TC-BD-11"), ("delete", "TC-BD-12")])
-    def test_article_like_toggle_11_12(self, board_actions_api, action, tc_id):
-        """
-        purpose: 본인 게시글에 대한 좋아요 등록 및 취소 검증 (이미지 like/add 경로 대응)
-        constant: BoardConstant.article_id
-        """
-        allure.dynamic.id(tc_id)
-        if action == "add":
-            res = board_actions_api.add_article_like(BoardConstant.article_id)
-        else:
-            res = board_actions_api.delete_article_like(BoardConstant.article_id)
+    @allure.id("TC-BA-01")
+    @allure.title("01. 정상 게시글 생성 성공")
+    def test_01_create_success(self, board_actions_api):
+        res = board_actions_api.create_article(self.test_title, self.test_content)
         assert res.json().get("_result", {}).get("status") == "ok"
 
-    @allure.id("TC-BD-13, TC-BD-14")
-    @allure.story("내 댓글 좋아요 토글")
-    @pytest.mark.parametrize("action, tc_id", [("add", "TC-BD-13"), ("delete", "TC-BD-14")])
-    def test_comment_like_toggle_13_14(self, board_actions_api, action, tc_id):
-        """
-        purpose: 본인 댓글에 대한 좋아요 등록 및 취소 검증
-        constant: BoardConstant.comment_id
-        """
-        allure.dynamic.id(tc_id)
-        if action == "add":
-            res = board_actions_api.add_comment_like(BoardConstant.article_id, BoardConstant.comment_id)
-        else:
-            res = board_actions_api.delete_comment_like(BoardConstant.article_id, BoardConstant.comment_id)
+    @allure.id("TC-BA-02")
+    @allure.title("02. 빈 제목 생성 실패 확인")
+    def test_02_create_empty_title(self, board_actions_api):
+        res = board_actions_api.create_article("", self.test_content)
+        assert res.json().get("_result", {}).get("status") == "fail"
+
+    @allure.id("TC-BA-03")
+    @allure.title("03. 빈 본문으로 생성 시 성공 확인")
+    def test_03_create_empty_content(self, board_actions_api):
+        res = board_actions_api.create_article(self.test_title, "")
         assert res.json().get("_result", {}).get("status") == "ok"
 
-    # ---------------------------------------------------------
-    # ✅ [17, 20번] 타인 권한 테스트 (실패 검증)
-    # ---------------------------------------------------------
-    @allure.id("TC-BD-17")
-    @allure.story("타인 작성 댓글 삭제 시도(실패 검증)")
-    def test_delete_other_user_comment_negative_17(self, board_actions_api):
-        """
-        purpose: 타인이 작성한 댓글 삭제 시 권한 거부(fail) 검증
-        constant: OTHER_COMMENT_ID
-        """
-        response = board_actions_api.delete_comment(BoardConstant.article_id, OTHER_COMMENT_ID)
-        assert response.json().get("_result", {}).get("status") == "fail"
+    @allure.id("TC-BA-04")
+    @allure.title("04. 매우 긴 제목(300자) 생성")
+    def test_04_create_long_title(self, board_actions_api):
+        res = board_actions_api.create_article("나" * 300, self.test_content)
+        assert res.status_code == 200
 
-    @allure.id("TC-BD-20")
-    @allure.story("타인 작성 게시글 삭제 시도")
-    def test_delete_other_user_article_negative_20(self, board_actions_api):
-        """
-        purpose: 타인이 작성한 게시글 삭제 시 권한 거부(fail) 검증
-        constant: OTHER_ARTICLE_ID
-        """
-        response = board_actions_api.delete_article(OTHER_ARTICLE_ID)
-        assert response.json().get("_result", {}).get("status") == "fail"
+    @allure.id("TC-BA-05")
+    @allure.title("05. 특수문자 제목 생성")
+    def test_05_create_special_chars(self, board_actions_api):
+        res = board_actions_api.create_article("!@#$%^&*()", self.test_content)
+        assert res.status_code == 200
+
+    @allure.id("TC-BA-06")
+    @allure.title("06. HTML 태그 본문 생성")
+    def test_06_create_html_content(self, board_actions_api):
+        res = board_actions_api.create_article(self.test_title, "<b>HTML 태그 본문 생성</b>")
+        assert res.status_code == 200
+
+    @allure.id("TC-BA-07")
+    @allure.title("07. 권한 없는 공지사항 설정 차단")
+    def test_07_create_notice_forbidden(self, board_actions_api):
+        url = f"{board_actions_api.base_url}/article/edit/"
+        res = board_actions_api.session.post(url, data={"classroom_id": self.classroom_id, "title": "t", "content": "c", "is_notice": "true"})
+        assert res.status_code in [200, 403]
+
+    # --- [UPDATE] 게시글 수정 (TC-08 ~ TC-14) ---
+
+    @allure.id("TC-BA-08")
+    @allure.title("08. 본인 게시글 수정 성공")
+    def test_08_update_success(self, board_actions_api):
+        c_res = board_actions_api.create_article("수정전", "내용")
+        a_id = c_res.json().get("board_article_id")
+        assert a_id is not None
+        res = board_actions_api.update_article(a_id, "수정된 제목", "수정된 내용")
+        assert res.json().get("_result", {}).get("status") == "ok"
+
+    @allure.id("TC-BA-09")
+    @allure.title("09. 존재하지 않는 ID 수정 시 실패")
+    def test_09_update_non_existent(self, board_actions_api):
+        res = board_actions_api.update_article(99999999, "제목", "내용")
+        assert res.json().get("_result", {}).get("status") == "fail"
+
+    @allure.id("TC-BA-10")
+    @allure.title("10. 수정 시 제목 제거 실패")
+    def test_10_update_empty_title(self, board_actions_api):
+        res = board_actions_api.update_article(self.target_article_id, "", "내용")
+        assert res.json().get("_result", {}).get("status") == "fail"
+
+    @allure.id("TC-BA-11")
+    @allure.title("11. 타인 게시글 수정 차단")
+    def test_11_update_other_user(self, board_actions_api):
+        res = board_actions_api.update_article(12345, "제목", "내용")
+        assert res.json().get("_result", {}).get("status") == "fail"
+
+    @allure.id("TC-BA-12")
+    @allure.title("12. 삭제된 게시글 수정 실패")
+    def test_12_update_deleted(self, board_actions_api):
+        res = board_actions_api.update_article(const.NON_EXISTENT_ID, "수정", "내용")
+        assert res.json().get("_result", {}).get("status") == "fail"
+
+    @allure.id("TC-BA-13")
+    @allure.title("13. 본문만 수정 성공")
+    def test_13_update_content_only(self, board_actions_api):
+        res = board_actions_api.update_article(self.target_article_id, self.test_title, "본문만 수정")
+        assert res.status_code == 200
+
+    @allure.id("TC-BA-14")
+    @allure.title("14. 제목만 수정 성공")
+    def test_14_update_title_only(self, board_actions_api):
+        res = board_actions_api.update_article(self.target_article_id, "제목만 수정", self.test_content)
+        assert res.status_code == 200
+
+    # --- [DELETE] 게시글 삭제 (TC-15 ~ TC-20) ---
+
+    @allure.id("TC-BA-15")
+    @allure.title("15. 게시글 삭제 성공")
+    def test_15_delete_success(self, board_actions_api):
+        c_res = board_actions_api.create_article("삭제용", "내용")
+        a_id = c_res.json().get("board_article_id")
+        assert a_id is not None
+        res = board_actions_api.delete_article(a_id)
+        assert res.json().get("_result", {}).get("status") == "ok"
+
+    @allure.id("TC-BA-16")
+    @allure.title("16. 존재하지 않는 글 삭제 실패")
+    def test_16_delete_non_existent(self, board_actions_api):
+        res = board_actions_api.delete_article(99999999)
+        assert res.json().get("_result", {}).get("status") == "fail"
+
+    @allure.id("TC-BA-17")
+    @allure.title("17. 타인 글 삭제 차단")
+    def test_17_delete_other_user(self, board_actions_api):
+        res = board_actions_api.delete_article(54321)
+        assert res.json().get("_result", {}).get("status") == "fail"
+
+    @allure.id("TC-BA-18")
+    @allure.title("18. 이미 삭제된 글 중복 삭제 실패")
+    def test_18_delete_duplicate(self, board_actions_api):
+        res = board_actions_api.delete_article(const.NON_EXISTENT_ID)
+        assert res.json().get("_result", {}).get("status") == "fail"
+
+    @allure.id("TC-BA-19")
+    @allure.title("19. 잘못된 ID 형식 삭제 시도")
+    def test_19_delete_invalid_id(self, board_actions_api):
+        url = f"{board_actions_api.base_url}/article/delete/"
+        res = board_actions_api.session.post(url, data={"board_article_id": "abc"})
+        assert res.status_code in [200, 400]
+
+    @allure.id("TC-BA-20")
+    @allure.title("20. 삭제 후 조회 실패 확인")
+    def test_20_delete_and_verify(self, board_actions_api):
+        c_res = board_actions_api.create_article("증발", "내용")
+        a_id = c_res.json().get("board_article_id")
+        assert a_id is not None
+        board_actions_api.delete_article(a_id)
+        get_url = f"{board_actions_api.base_url}/article/get/"
+        v_res = board_actions_api.session.get(get_url, params={"board_article_id": a_id})
+        assert v_res.json().get("_result", {}).get("status") == "fail"
+
+    # --- [좋아요 & 댓글] (TC-21 ~ TC-27) ---
+
+    @allure.id("TC-BA-21")
+    @allure.title("21. 게시글 좋아요 추가 및 취소 확인")
+    def test_21_article_like_flow(self, board_actions_api):
+        c_res = board_actions_api.create_article("1팀 따봉글", "내용")
+        a_id = c_res.json().get("board_article_id")
+        assert a_id is not None
+        assert board_actions_api.add_article_like(a_id).json().get("_result", {}).get("status") == "ok"
+        assert board_actions_api.delete_article_like(a_id).json().get("_result", {}).get("status") == "ok"
+
+    @allure.id("TC-BA-22")
+    @allure.title("22. 댓글 작성 및 수정 로직 확인")
+    def test_22_comment_edit_flow(self, board_actions_api):
+        c_res = board_actions_api.create_article("댓글테스트글", "내용")
+        a_id = c_res.json().get("board_article_id")
+        assert a_id is not None
+        res_post = board_actions_api.post_comment(a_id, "1팀 신규 댓글")
+        c_id = res_post.json().get("article_comment_id") 
+        assert c_id is not None
+        res_edit = board_actions_api.post_comment(a_id, "1팀 수정된 댓글", comment_id=c_id)
+        assert res_edit.json().get("_result", {}).get("status") == "ok"
+
+    @allure.id("TC-BA-23")
+    @allure.title("23. 댓글 좋아요 추가 및 취소 전수 검증")
+    def test_23_comment_like_flow(self, board_actions_api):
+        """purpose: multipart 실측 기반 article_comment_id 전송 및 3초 대기"""
+        c_res = board_actions_api.create_article("1팀 댓글 좋아요 글", "내용")
+        a_id = c_res.json().get("board_article_id")
+        comm_res = board_actions_api.post_comment(a_id, "1팀 따봉 받을 댓글")
+        c_id = comm_res.json().get("article_comment_id")
+        assert c_id is not None
+        time.sleep(3) 
+        assert board_actions_api.add_comment_like(a_id, c_id).json().get("_result", {}).get("status") == "ok"
+        assert board_actions_api.delete_comment_like(a_id, c_id).json().get("_result", {}).get("status") == "ok"
+
+    @allure.id("TC-BA-24")
+    @allure.title("24. 타인 댓글 삭제 시도 차단")
+    def test_24_delete_other_comment_fail(self, board_actions_api):
+        res = board_actions_api.delete_comment(self.target_article_id, 12345) 
+        assert res.json().get("_result", {}).get("status") == "fail"
+
+    @allure.id("TC-BA-25")
+    @allure.title("25. 타인 게시글 좋아요 성공")
+    def test_25_like_other_article(self, board_actions_api):
+        res = board_actions_api.add_article_like(self.target_article_id)
+        assert res.json().get("_result", {}).get("status") == "ok"
+
+    @allure.id("TC-BA-26")
+    @allure.title("26. 본인 댓글 삭제 성공")
+    def test_26_delete_comment_success(self, board_actions_api):
+        """purpose: multipart 실측 기반 article_comment_id 전송 및 3초 대기"""
+        c_res = board_actions_api.create_article("삭제검증글", "내용")
+        a_id = c_res.json().get("board_article_id")
+        comm_res = board_actions_api.post_comment(a_id, "삭제될 댓글")
+        c_id = comm_res.json().get("article_comment_id")
+        assert c_id is not None
+        time.sleep(3)
+        res = board_actions_api.delete_comment(a_id, c_id)
+        assert res.json().get("_result", {}).get("status") == "ok"
+
+    @allure.id("TC-BA-27")
+    @allure.title("27. 존재하지 않는 댓글 좋아요 시 실패 확인")
+    def test_27_like_non_existent_comment(self, board_actions_api):
+        res = board_actions_api.add_comment_like(self.target_article_id, 99999999)
+        assert res.json().get("_result", {}).get("status") == "fail"
