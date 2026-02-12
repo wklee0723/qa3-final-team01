@@ -2,7 +2,7 @@
 파일명 : board_actions_api.py
 작성자 : 김나라
 작성일 : 2026-02-12
-목적 : 게시판 사용자 액션 (게시글/댓글/좋아요) API 검증
+목적 : 게시판 사용자 액션 (게시글/댓글/좋아요) API 검증(다시 push)
 constant : self.base_url, self.classroom_id, self.secret_path
 """
 
