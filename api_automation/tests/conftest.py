@@ -33,18 +33,17 @@ def dashboard_api(api_client):
 
 # ===== 김나라 (게시판) ===== 
 @pytest.fixture(scope="function")
-def board_api(api_client):
-    """게시판 조회용 API 피스처"""
-    return BoardApi(api_client)
+def board_api():
+    """BoardApi는 인자 없이도 내부에서 secrets를 읽어 세션을 생성"""
+    return BoardApi()
 
 @pytest.fixture(scope="function")
-def board_actions_api(api_client):
-    """게시판 액션(등록/수정/삭제) API 피스처"""
-    return BoardActionsApi(api_client)
+def board_actions_api():
+    """나나님의 BoardActionsApi 역시 인자 없이 생성"""
+    return BoardActionsApi()
 
 @pytest.fixture(scope="session", autouse=True)
 def setup_test_environment():
-    """테스트 시작/종료 로그 출력"""
-    print("\n[INFO] 게시판 API 자동화 테스트를 시작합니다. (작성자: 김나라 / 2026.02.11)")
+    print("\n[INFO] 1팀 통합 API 자동화 테스트를 시작합니다. (작성자: 김나라 / 2026.02.12)")
     yield
     print("\n[INFO] 모든 테스트가 완료되었습니다.")
