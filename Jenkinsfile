@@ -12,6 +12,21 @@ pipeline {
     }
 
     stages {
+        stage('Clean Workspace') {
+            steps {
+                echo "🧹 이전 빌드 완전 삭제 시작"
+
+                // Jenkins workspace 자체 정리
+                cleanWs()
+
+                sh '''
+                echo "🧹 남은 캐시 파일 강제 삭제"
+                rm -rf allure-results allure-report
+                find . -name "__pycache__" -exec rm -rf {} +
+                '''
+            }
+        }
+
         stage('Checkout') {
             steps {
                 // 소스코드 다운로드
@@ -46,6 +61,9 @@ pipeline {
                         -v jenkins_home:/var/jenkins_home \
                         -w /var/jenkins_home/${RELATIVE_PATH} \
                         python:3.12 bash -c "
+                            echo '🧹 컨테이너 내부 캐시 삭제'
+                            rm -rf allure-results/*
+                            find . -name '__pycache__' -exec rm -rf {} +
                             # 컨테이너 내부에서는 secrets 폴더 삭제 금지
                             # 이미 호스트에서 복사한 auth_root.json 그대로 사용
                             mkdir -p allure-results
