@@ -1,140 +1,78 @@
 """
-파일명: board_actions_api.py
-작성자: 김나라
-작성일: 2026-02-11
-대분류: 게시판 액션 API
-내용: 게시글/댓글의 생성, 수정, 삭제 및 좋아요 액션 API 정의
-상수 : 
-    CLASSROOM_ID = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
-    ARTICLE_ID = "67708"
-    COMMENT_ID = "38535"
+파일명 : board_actions_api.py
+작성자 : 김나라
+작성일 : 2026-02-12
+목적 : 게시판 사용자 액션 (게시글/댓글/좋아요) API 검증
+constant : self.base_url, self.classroom_id, self.secret_path
 """
 
 import requests
-from api_automation.utils.config import COMMON_HEADERS, BoardConstant
+import json
 
 class BoardActionsApi:
-    """
-    purpose: 게시판 내 사용자 액션(CUD) 및 인터랙션 API 호출 담당
-    constant: self.rest_host, self.headers
-    """
-    def __init__(self, api_client=None):
-        # conftest.py의 피스처 대응을 위해 api_client 인자 유지
-        self.api_client = api_client
-        # 나라님의 board_api.py와 동일하게 api-rest 호스트 사용
-        self.rest_host = "https://api-rest.elice.io"
-        self.headers = COMMON_HEADERS
+    """purpose: 게시판 사용자 액션 (게시글/댓글/좋아요) API 검증"""
 
-    # ---------------------------------------------------------
-    # ✅ 게시글 관련 액션 (등록/수정/삭제)
-    # ---------------------------------------------------------
-    def edit_article(self, payload):
-        """
-        purpose: 게시글 등록 및 수정 (board_article_id 유무에 따라 동작)
-        constant: payload
-        """
-        url = f"{self.rest_host}/org/qatrack/board/article/edit/"
-        return requests.post(url, json=payload, headers=self.headers)
+    def __init__(self, auth_token=None):
+        self.base_url = "https://api-rest.elice.io/org/qatrack/board"
+        self.secret_path = "secrets/auth_user.json"
+        self.classroom_id = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
+        self.session = requests.Session()
+        self._apply_authentication()
+
+    def _apply_authentication(self):
+        try:
+            with open(self.secret_path, 'r', encoding='utf-8') as f:
+                data = json.load(f)
+                self.session.headers.update({
+                    "Authorization": f"Bearer {data.get('auth_token')}" if not data.get('auth_token').startswith("Bearer") else data.get('auth_token'),
+                    "Cookie": f"eliceSessionKey={data.get('elice_session_key')}; ch-session-21195={data.get('ch_session_key')}",
+                    "Origin": "https://qatrack.elice.io",
+                    "Referer": "https://qatrack.elice.io/"
+                })
+        except Exception as e:
+            print(f"[ERROR] 인증 로드 실패: {e}")
+
+    # --- 게시글 액션 ---
+    def create_article(self, title, content):
+        url = f"{self.base_url}/article/edit/"
+        payload = {"classroom_id": self.classroom_id, "title": title, "content": content, "is_notice": "false", "is_secret": "false"}
+        return self.session.post(url, data=payload)
+
+    def update_article(self, article_id, title, content):
+        url = f"{self.base_url}/article/edit/"
+        payload = {"board_article_id": int(article_id), "classroom_id": self.classroom_id, "title": title, "content": content, "is_secret": "false"}
+        return self.session.post(url, data=payload)
 
     def delete_article(self, article_id):
-        """
-        purpose: [실측] 게시글 삭제 액션 (끝자리 슬래시 및 api-rest 호스트 적용)
-        constant: board_article_id
-        """
-        url = f"{self.rest_host}/org/qatrack/board/article/delete/"
-        params = {"board_article_id": article_id}
-        return requests.post(url, params=params, headers=self.headers)
+        url = f"{self.base_url}/article/delete/"
+        return self.session.post(url, data={"board_article_id": int(article_id)})
 
-    # ---------------------------------------------------------
-    # ✅ 댓글 관련 액션 (등록/수정/삭제)
-    # ---------------------------------------------------------
-    def edit_comment(self, payload):
-        """
-        purpose: 댓글 등록 및 수정
-        constant: payload
-        """
-        url = f"{self.rest_host}/org/qatrack/board/article/comment/edit/"
-        return requests.post(url, json=payload, headers=self.headers)
-
-    def delete_comment(self, article_id, comment_id):
-        """
-        purpose: [실측] 댓글 삭제 액션 (끝자리 슬래시 및 api-rest 호스트 적용)
-        constant: board_article_id, article_comment_id
-        """
-        url = f"{self.rest_host}/org/qatrack/board/article/comment/delete/"
-        params = {
-            "board_article_id": article_id,
-            "article_comment_id": comment_id
-        }
-        return requests.post(url, params=params, headers=self.headers)
-
-    # ---------------------------------------------------------
-    # ✅ 좋아요(Like) 관련 액션
-    # ---------------------------------------------------------
     def add_article_like(self, article_id):
-        """
-        purpose: 게시글 좋아요 등록
-        constant: board_article_id
-        """
-        url = f"{self.rest_host}/org/qatrack/board/article/like/add/"
-        params = {"board_article_id": article_id}
-        return requests.post(url, params=params, headers=self.headers)
+        return self.session.post(f"{self.base_url}/article/like/add/", data={"board_article_id": int(article_id)})
 
     def delete_article_like(self, article_id):
-        """
-        purpose: 게시글 좋아요 취소
-        constant: board_article_id
-        """
-        url = f"{self.rest_host}/org/qatrack/board/article/like/delete/"
-        params = {"board_article_id": article_id}
-        return requests.post(url, params=params, headers=self.headers)
+        return self.session.post(f"{self.base_url}/article/like/delete/", data={"board_article_id": int(article_id)})
+
+    # --- 댓글 액션 ---
+    def post_comment(self, article_id, content, comment_id=None):
+        url = f"{self.base_url}/article/comment/edit/"
+        # 댓글 작성은 board_article_id가 필요함
+        payload = {"board_article_id": (None, str(article_id)), "content": (None, content)}
+        if comment_id:
+            payload["board_comment_id"] = (None, str(comment_id))
+        return self.session.post(url, files=payload)
+
+    def delete_comment(self, article_id, comment_id):
+        url = f"{self.base_url}/article/comment/delete/"
+        # 분석 결과: article_comment_id만 단독 전송 (multipart)
+        return self.session.post(url, files={"article_comment_id": (None, str(comment_id))})
 
     def add_comment_like(self, article_id, comment_id):
-        """
-        purpose: 댓글 좋아요 등록
-        constant: board_article_id, article_comment_id
-        """
-        url = f"{self.rest_host}/org/qatrack/board/article/comment/like/add/"
-        params = {
-            "board_article_id": article_id,
-            "article_comment_id": comment_id
-        }
-        return requests.post(url, params=params, headers=self.headers)
+        url = f"{self.base_url}/article/comment/like/add/"
+        # 분석 결과: article_comment_id만 단독 전송 (multipart)
+        return self.session.post(url, files={"article_comment_id": (None, str(comment_id))})
 
     def delete_comment_like(self, article_id, comment_id):
-        """
-        purpose: 댓글 좋아요 취소
-        constant: board_article_id, article_comment_id
-        """
-        url = f"{self.rest_host}/org/qatrack/board/article/comment/like/delete/"
-        params = {
-            "board_article_id": article_id,
-            "article_comment_id": comment_id
-        }
-        return requests.post(url, params=params, headers=self.headers)
-
-    # ---------------------------------------------------------
-    # ✅ 테스트 보조 기능
-    # ---------------------------------------------------------
-    def create_test_article(self):
-        """
-        purpose: 삭제 테스트 등을 위한 임시 게시글 생성
-        constant: BoardConstant.classroom_id
-        """
-        payload = {
-            "title": "테스트 게시글",
-            "content": "본문",
-            "classroom_id": BoardConstant.classroom_id
-        }
-        return self.edit_article(payload)
-
-    def create_test_comment(self, article_id):
-        """
-        purpose: 삭제 테스트 등을 위한 임시 댓글 생성
-        constant: article_id
-        """
-        payload = {
-            "board_article_id": article_id,
-            "content": "테스트 댓글"
-        }
-        return self.edit_comment(payload)
+        url = f"{self.base_url}/article/comment/like/delete/"
+        # 동일하게 article_comment_id만 전송
+        return self.session.post(url, files={"article_comment_id": (None, str(comment_id))})
