@@ -14,6 +14,7 @@ INVALID_CLASSROOM_ID_DASHBOARD = "a6bd98a3-81ff-4e5d-ba9e-6c04c69581fc"
 INVALID_CLASSROOM_ID_CLASSHOME = "a6bd77a3-83cc-4a5b-ba9e-6c07c69592aa"
 
 COURSE_ID = "768575"
+LECTURE_PAGE_ID = 54179393
 
 
 # =========================================================
@@ -86,5 +87,5 @@ INVALID_SCHEDULE_ID = "ksh_invalid_test_999"
 # =========================================================
 # 🔹 SANDBOX(부하테스트)
 # =========================================================
-LECTURE_ID = 6658973
+LECTURE_ID = 6658973 
 LOAD_MATERIAL_QUIZ_ID = 54716206
