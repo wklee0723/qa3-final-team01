@@ -2,7 +2,7 @@
 파일명 : test_board_00.py
 작성자 : 김나라
 작성일 : 2026-02-12
-목적 : 게시판 조회 및 게시글 조회 (얼루어 데코레이션 최종 적용)
+목적 : 게시판 조회 및 게시글 조회 (얼루어 데코레이션 최종 적용) (다시 push)
 constant : const.ARTICLE_ID, const.NON_EXISTENT_ID
 """
 import pytest
