@@ -6,7 +6,7 @@
 """
 
 from utils.api_client import ApiClient
-from utils.config import BASE_DASHBOARD_URL, BASE_CLASSROOM_URL, BASE_REST_URL
+from utils.config import BASE_DASHBOARD_URL, BASE_CLASSROOM_URL, BASE_REST_URL, ORG_NAME
 
 
 
@@ -47,7 +47,7 @@ class ClassHomeAPI:
     # {{rest_url}}/org/qatrack/material_quiz/get/?_ts=1770118293649&material_quiz_id=54569466
     # '이어서 학습' 가져오는 API
     def get_continue_learning(self,ts, material_quiz_id):
-        url = f"{BASE_REST_URL}/org/qatrack/material_quiz/get/"
+        url = f"{BASE_REST_URL}/org/{ORG_NAME}/material_quiz/get/"
         params = {
             "ts" : ts,
             "material_quiz_id" : material_quiz_id
@@ -66,6 +66,19 @@ class ClassHomeAPI:
             "count": board_list_count
         }
         return self.client.session.get(url, params=params)
+    
+    # {{rest_url}}/org/qatrack/lecture_page/get/?lecture_page_id=54179393
+    # 클래스 홈 '오늘의 일정'에서 QR 체크인&체크아웃을 가져오는 API (지정된 시간 = 오전 9:50~10:10 & 오후 8:50~10:00)
+    def get_classhome_qr_code(self,lecture_page_id):
+        url = f"{BASE_REST_URL}/org/{ORG_NAME}/lecture_page/get/"
+        params = {
+            "lecture_page_id" : lecture_page_id
+        }
+        return self.client.session.get(url, params=params)
+
+
+
+
     
 
     
