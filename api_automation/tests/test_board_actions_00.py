@@ -2,7 +2,7 @@
 파일명 : test_board_actions_00.py
 작성자 : 김나라
 작성일 : 2026-02-12
-목적 : 게시판 사용자 액션 (게시글/댓글/좋아요) 테스트 검증
+목적 : 게시판 사용자 액션 (게시글/댓글/좋아요) 테스트 검증(다시push)
 constant : self.test_title, self.test_content, self.classroom_id, self.target_article_id
 """
 import pytest
