@@ -2,7 +2,7 @@
 파일명 : board_api.py
 작성자 : 김나라
 작성일 : 2026-02-12
-목적 : 게시판 조회 및 상세게시글 조회
+목적 : 게시판 조회 및 상세게시글 조회(다시 push)
 constant : self.base_url, self.secret_path
 """
 import requests
