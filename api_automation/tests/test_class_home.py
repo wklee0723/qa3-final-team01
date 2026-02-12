@@ -34,8 +34,8 @@ from utils.constants import (
     LECTURE_PAGE_ID
 )
 
-@allure.epic("클래스 홈")
-@allure.feature("클래스 홈 API 테스트")
+@allure.epic("클래스 홈 API 테스트")
+# @allure.feature("클래스 홈 API 테스트")
 class TestClassHome:
 
     @pytest.fixture
