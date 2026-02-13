@@ -14,7 +14,7 @@ class BoardActionsApi:
 
     def __init__(self, auth_token=None):
         self.base_url = "https://api-rest.elice.io/org/qatrack/board"
-        self.secret_path = "secrets/auth_user.json"
+        self.secret_path = "secrets/auth_root.json"
         self.classroom_id = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
         self.session = requests.Session()
         self._apply_authentication()

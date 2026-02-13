@@ -12,7 +12,7 @@ import os
 class BoardApi:
     def __init__(self, auth_token=None):
         self.base_url = "https://api-rest.elice.io/org/qatrack/board"
-        self.secret_path = "secrets/auth_user.json"
+        self.secret_path = "secrets/auth_root.json"
         self.session = requests.Session()
         
         # 1. 인증 데이터 로드 및 적용
