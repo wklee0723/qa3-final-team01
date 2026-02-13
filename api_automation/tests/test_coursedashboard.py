@@ -24,7 +24,7 @@ from utils.constants import CLASSROOM_ID, INVALID_CLASSROOM_ID_DASHBOARD, DASHBO
 @allure.feature("과목 관리")
 class TestGetCourseLectures:
     
-    @allure.id("TC-DB-001")
+    @allure.id("TC-DB-01")
     @allure.story("강의 목록 조회 (정상) - 상태코드 200 확인")
     @allure.title("상태코드 200 확인")
     def test_get_course_lectures_status_200(self, dashboard_api):
@@ -40,7 +40,7 @@ class TestGetCourseLectures:
         
         assert response.status_code == 200, f"예상: 200, 실제: {response.status_code}, 응답: {response.text}"
     
-    @allure.id("TC-DB-002")
+    @allure.id("TC-DB-02")
     @allure.story("강의 목록 조회 (정상) - 필수 필드 존재 확인")
     @allure.title("필수 필드 존재 확인")
     def test_get_course_lectures_required_fields(self, dashboard_api):
@@ -79,7 +79,7 @@ class TestGetCourseLectures:
         assert "progress" in progress_data, "progress 필드가 없습니다"
         assert 0 <= progress_data["progress"] <= 100, "진행률은 0에서 100 사이여야 합니다"
         
-    @allure.id("TC-DB-003")
+    @allure.id("TC-DB-03")
     @allure.story("강의 목록 조회 (정상) - 데이터 타입 확인")
     @allure.title("데이터 타입 확인")
     def test_get_course_lectures_data_types(self, dashboard_api):
@@ -109,7 +109,7 @@ class TestGetCourseLectures:
         progress_data = first_lecture["classroom_course_progress_data"]
         assert isinstance(progress_data["progress"], (int, float)), "progress는 숫자여야 합니다"
     
-    @allure.id("TC-DB-004")
+    @allure.id("TC-DB-04")
     @allure.story("강의 목록 조회 (예외) - 존재하지 않는 classroom_id 처리")
     @allure.title("존재하지 않는 classroom_id 처리")
     def test_get_course_lectures_invalid_classroom_id(self, dashboard_api):
@@ -125,7 +125,7 @@ class TestGetCourseLectures:
         
         assert response.status_code == 409, f"예상: 409, 실제: {response.status_code}"
     
-    @allure.id("TC-DB-005")
+    @allure.id("TC-DB-05")
     @allure.story("강의 목록 조회 (예외) - 음수 skip 값 처리")
     @allure.title("음수 skip 값 처리")
     def test_get_course_lectures_negative_skip(self, dashboard_api):
@@ -141,7 +141,7 @@ class TestGetCourseLectures:
         
         assert response.status_code == 422, f"예상: 422, 실제: {response.status_code}, 응답: {response.text}"
     
-    @allure.id("TC-DB-006")
+    @allure.id("TC-DB-06")
     @allure.story("강의 목록 조회 (예외) - count = 0 값 처리")
     @allure.title(" count 값 처리")
     def test_get_course_lectures_zero_count(self, dashboard_api):
@@ -172,7 +172,7 @@ class TestGetCourseLectures:
 @allure.feature("학습자 정보 조회")
 class TestGetStudentInfo:
     """학습자 정보 조회 API 테스트"""
-    @allure.id("TC-DB-007")
+    @allure.id("TC-DB-07")
     @allure.story("학습자 정보 조회 (정상) - 상태코드 200 확인")
     @allure.title("상태코드 200 확인")
     def test_get_student_info_status_code_200(self, dashboard_api):
@@ -186,7 +186,7 @@ class TestGetStudentInfo:
         
         assert response.status_code == 200, f"예상: 200, 실제: {response.status_code}, 응답: {response.text}"
     
-    @allure.id("TC-DB-008")
+    @allure.id("TC-DB-08")
     @allure.story("학습자 정보 조회 (정상) - 필수 필드 존재 확인")
     @allure.title("필수 필드 존재 확인")
     def test_get_student_info_required_fields(self, dashboard_api):
@@ -221,7 +221,7 @@ class TestGetStudentInfo:
         progress = float(data["learning_progress"])
         assert 0 <= progress <= 100, f"학습 진행률은 0~100 사이여야 합니다: {progress}"
     
-    @allure.id("TC-DB-009")
+    @allure.id("TC-DB-09")
     @allure.story("학습자 정보 조회 (정상) - 데이터 타입 확인")
     @allure.title("데이터 타입 확인")
     def test_get_student_info_data_types(self, dashboard_api):
@@ -253,7 +253,7 @@ class TestGetStudentInfo:
         assert isinstance(data["submit_cnt"], int), "submit_cnt는 정수여야 합니다"
         assert isinstance(data["test_completed_cnt"], int), "test_completed_cnt는 정수여야 합니다"
     
-    @allure.id("TC-DB-010")
+    @allure.id("TC-DB-10")
     @allure.story("학습자 정보 조회 (예외) - 존재하지 않는 student_id 처리")
     @allure.title("존재하지 않는 student_id 처리")
     def test_get_student_info_invalid_student_id(self, dashboard_api):
@@ -267,7 +267,7 @@ class TestGetStudentInfo:
            
         assert response.status_code == 409, f"예상: 409, 실제: {response.status_code}"
     
-    @allure.id("TC-DB-011")
+    @allure.id("TC-DB-11")
     @allure.story("학습자 정보 조회 (예외) - 존재하지 않는 classroom_id 처리")
     @allure.title("존재하지 않는 classroom_id 처리")
     def test_get_student_info_invalid_classroom_id(self, dashboard_api):
@@ -287,7 +287,7 @@ class TestGetStudentInfo:
 @allure.feature("과목별 학습 현황 조회")
 class TestGetCourseProgressList:
     
-    @allure.id("TC-DB-012")
+    @allure.id("TC-DB-12")
     @allure.story("과목 별 학습 현황 조회 (정상) - 상태코드 200 확인")
     @allure.title("상태코드 200 확인")
     def test_get_course_progress_list_status_200(self, dashboard_api):
@@ -303,7 +303,7 @@ class TestGetCourseProgressList:
         
         assert response.status_code == 200, f"예상: 200, 실제: {response.status_code}, 응답: {response.text}"
     
-    @allure.id("TC-DB-013")
+    @allure.id("TC-DB-13")
     @allure.story("과목 별 학습 현황 조회 (정상) - 필수 필드 존재 확인")
     @allure.title("필수 필드 존재 확인")
     def test_get_course_progress_list_required_fields(self, dashboard_api):
@@ -347,7 +347,7 @@ class TestGetCourseProgressList:
         for field in course_required_fields:
             assert field in course, f"course.{field} 필드가 없습니다"
     
-    @allure.id("TC-DB-014")
+    @allure.id("TC-DB-14")
     @allure.story("과목 별 학습 현황 조회 (정상) - 데이터 타입 확인")
     @allure.title("데이터 타입 확인")
     def test_get_course_progress_list_data_types(self, dashboard_api):
@@ -392,7 +392,7 @@ class TestGetCourseProgressList:
         assert isinstance(first_course["submit_cnt"], int), "submit_cnt는 정수여야 합니다"
         assert isinstance(first_course["test_completed_cnt"], int), "test_completed_cnt는 정수여야 합니다"
     
-    @allure.id("TC-DB-015")
+    @allure.id("TC-DB-15")
     @allure.story("과목 별 학습 현황 조회 (예외) - 존재하지 않는 student_id 처리")
     @allure.title("존재하지 않는 student_id 처리")
     def test_get_course_progress_list_invalid_student_id(self, dashboard_api):
@@ -413,7 +413,7 @@ class TestGetCourseProgressList:
         assert isinstance(data, list), "응답이 리스트 타입이어야 함"
         assert len(data) == 0, f"빈 배열 예상, 실제 길이: {len(data)}"
         
-    @allure.id("TC-DB-016")
+    @allure.id("TC-DB-16")
     @allure.story("과목 별 학습 현황 조회 (예외) - 음수 offset 값 처리")
     @allure.title("음수 offset 값 처리")
     def test_get_course_progress_list_negative_offset(self, dashboard_api):
@@ -429,7 +429,7 @@ class TestGetCourseProgressList:
         
         assert response.status_code == 422, f"예상: 422, 실제: {response.status_code}"
     
-    @allure.id("TC-DB-017")
+    @allure.id("TC-DB-17")
     @allure.story("과목 별 학습 현황 조회 (예외) - count=0 처리")
     @allure.title("count=0 처리")
     def test_get_course_progress_list_zero_count(self, dashboard_api):
@@ -450,7 +450,7 @@ class TestGetCourseProgressList:
 @allure.feature("AI 진단")
 class TestGetDiagnosis:
     
-    @allure.id("TC-DB-018")
+    @allure.id("TC-DB-18")
     @allure.story("AI 진단 (정상)")
     @allure.title("AI 진단 전체 플로우 검증")
     def test_get_diagnosis_full_flow(self, dashboard_api):
