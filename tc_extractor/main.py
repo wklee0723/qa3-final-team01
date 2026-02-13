@@ -41,12 +41,12 @@ def main():
     - 각 단계를 별도 함수로 분리하여 가독성 향상
     """
     print("=" * 80)
-    print("🚀 테스트 케이스 자동 추출 (개선 버전)")
+    print(" 테스트 케이스 자동 추출 (개선 버전)")
     print("=" * 80)
     
     # 1단계: 출력 파일명 결정
     output_file = _get_output_filename()
-    print(f"\n📝 저장할 파일명: {output_file.name}")
+    print(f"\n 저장할 파일명: {output_file.name}")
     
     # 2단계: API 파일 분석
     api_analyzers = _analyze_api_files()

@@ -17,7 +17,7 @@ from .api_analyzer import APIMethodAnalyzer
 
 
 class TestCaseExtractor:
-    """테스트 케이스를 추출하는 메인 클래스
+    """테스트 케이스를 추출하는 메인 클래스 
     
     역할:
     - 테스트 파일(.py)을 읽어서 테스트 케이스 정보 추출

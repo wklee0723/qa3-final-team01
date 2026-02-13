@@ -14,7 +14,7 @@ from typing import List, Dict
 
 
 class ExcelWriter:
-    """엑셀 작성 클래스
+    """엑셀 작성 클래스  
     
     역할:
     - 테스트 케이스 데이터를 엑셀 형식으로 변환

@@ -14,7 +14,7 @@ from typing import Dict, Optional
 
 
 class APIMethodAnalyzer:
-    """API 메서드 정보를 분석하는 클래스
+    """API 메서드 정보를 분석하는 클래스 
     
     역할:
     - API 파일(.py)을 읽어서 각 메서드의 HTTP 정보 추출
