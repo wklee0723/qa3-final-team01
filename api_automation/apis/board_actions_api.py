@@ -8,13 +8,18 @@ constant : self.base_url, self.classroom_id, self.secret_path
 
 import requests
 import json
+import os
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+PROJECT_ROOT = os.path.dirname(os.path.dirname(BASE_DIR))
 
 class BoardActionsApi:
     """purpose: 게시판 사용자 액션 (게시글/댓글/좋아요) API 검증"""
 
     def __init__(self, auth_token=None):
         self.base_url = "https://api-rest.elice.io/org/qatrack/board"
-        self.secret_path = "secrets/auth_root.json"
+        #self.secret_path = "api_automation/secrets/auth_root.json"
+        self.secret_path = os.path.join(PROJECT_ROOT, "secrets", "auth_root.json")
         self.classroom_id = "a6bd98a3-83ff-4e5d-ba9e-6c04c69592fc"
         self.session = requests.Session()
         self._apply_authentication()

@@ -9,10 +9,14 @@ import requests
 import json
 import os
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+PROJECT_ROOT = os.path.dirname(os.path.dirname(BASE_DIR))
+
 class BoardApi:
     def __init__(self, auth_token=None):
         self.base_url = "https://api-rest.elice.io/org/qatrack/board"
-        self.secret_path = "secrets/auth_root.json"
+        #self.secret_path = "api_automation/secrets/auth_root.json"
+        self.secret_path = os.path.join(PROJECT_ROOT, "secrets", "auth_root.json")
         self.session = requests.Session()
         
         # 1. 인증 데이터 로드 및 적용
